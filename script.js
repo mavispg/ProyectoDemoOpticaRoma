@@ -1,0 +1,4719 @@
+// ==========================================
+// MOCK SUPABASE CLIENT (LOCALSTORAGE VERSION)
+// ==========================================
+
+const getMockDateString = (date = new Date()) => {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+};
+
+function generateUUID() {
+    return 'mock-uuid-' + Math.random().toString(36).substr(2, 9) + '-' + Date.now();
+}
+
+function getInitialMockData(table) {
+    const today = new Date();
+    const getRelativeDateStr = (daysAgo) => {
+        const d = new Date(today);
+        d.setDate(d.getDate() - daysAgo);
+        return getMockDateString(d);
+    };
+
+    if (table === 'usuarios') {
+        return [
+            { id: 'usr-1', usuario: 'admin', rol: 'Administrador', contraseña: 'admin', nombre: 'Administrador' },
+            { id: 'usr-2', usuario: 'vendedora', rol: 'Vendedora', contraseña: '123', nombre: 'Vendedora Principal' }
+        ];
+    }
+    if (table === 'vendedoras') {
+        return [
+            { id: 'vend-1', nombre: 'Pool' },
+            { id: 'vend-2', nombre: 'Carlos' },
+            { id: 'vend-3', nombre: 'Yaret' },
+            { id: 'vend-4', nombre: 'Cesar' },
+            { id: 'vend-5', nombre: 'Willy' },
+            { id: 'vend-6', nombre: 'Liliana' }
+        ];
+    }
+    if (table === 'lunas') {
+        return [
+            { id: 'lun-1', codigo: 'L001', nombre: 'Resina Antireflex', laboratorio: 'SHINGWA', medida: 'ESF -0.50 CIL -0.50 EJE 90', precio_compra: 15.00, precio_venta: 50.00, fecha: getRelativeDateStr(10) },
+            { id: 'lun-2', codigo: 'L002', nombre: 'Policarbonato HMC', laboratorio: 'CRISOL', medida: 'ESF -1.00 CIL -0.75 EJE 180', precio_compra: 25.00, precio_venta: 80.00, fecha: getRelativeDateStr(9) },
+            { id: 'lun-3', codigo: 'L003', nombre: 'Fotocromático Blue', laboratorio: 'EYES', medida: 'ESF +1.50', precio_compra: 45.00, precio_venta: 120.00, fecha: getRelativeDateStr(8) },
+            { id: 'lun-4', codigo: 'L004', nombre: 'Multifocal Digital', laboratorio: 'CRISOL', medida: 'ADD +2.00', precio_compra: 120.00, precio_venta: 350.00, fecha: getRelativeDateStr(7) },
+            { id: 'lun-5', codigo: 'L005', nombre: 'Alto Índice 1.67', laboratorio: 'SHINGWA', medida: 'ESF -4.50 CIL -1.00 EJE 15', precio_compra: 70.00, precio_venta: 180.00, fecha: getRelativeDateStr(6) },
+            { id: 'lun-6', codigo: 'L006', nombre: 'Resina Ultra Clean', laboratorio: 'EYES', medida: 'ESF -2.00', precio_compra: 20.00, precio_venta: 60.00, fecha: getRelativeDateStr(5) },
+            { id: 'lun-7', codigo: 'L007', nombre: 'Bifocal Kriptok', laboratorio: 'SHINGWA', medida: 'ESF +2.25 ADD +1.50', precio_compra: 30.00, precio_venta: 90.00, fecha: getRelativeDateStr(4) }
+        ];
+    }
+    if (table === 'monturas') {
+        return [
+            { id: 'mon-1', codigo: '001', nombre: 'Ray-Ban Aviator Metal', stock_total: 15, stock_disponible: 8, precio_venta: 250.00 },
+            { id: 'mon-2', codigo: '002', nombre: 'Oakley Crosslink Sport', stock_total: 10, stock_disponible: 7, precio_venta: 320.00 },
+            { id: 'mon-3', codigo: '003', nombre: 'Carrera Acetato Negro', stock_total: 18, stock_disponible: 10, precio_venta: 180.00 },
+            { id: 'mon-4', codigo: '004', nombre: 'Tommy Hilfiger Azul', stock_total: 8, stock_disponible: 5, precio_venta: 290.00 },
+            { id: 'mon-5', codigo: '005', nombre: 'Vogue Cat Eye Carey', stock_total: 20, stock_disponible: 14, precio_venta: 150.00 },
+            { id: 'mon-6', codigo: '006', nombre: 'Police Titanium Gris', stock_total: 6, stock_disponible: 5, precio_venta: 420.00 },
+            { id: 'mon-7', codigo: '007', nombre: 'Guess Acetato Rojo', stock_total: 12, stock_disponible: 11, precio_venta: 210.00 },
+            { id: 'mon-8', codigo: '008', nombre: 'Nike Flex Running', stock_total: 10, stock_disponible: 9, precio_venta: 340.00 }
+        ];
+    }
+
+    if (table === 'clientes') {
+        const baseNames = [
+            'Juan Pérez Guerrero', 'María Rodríguez Flores', 'Carlos Mendoza Ramos', 'Ana Espinoza Soto',
+            'Luis Vargas Quispe', 'Sofía Quispe Mamani', 'Pedro Flores Ortiz', 'Laura Rojas Vega',
+            'Javier Torres Cárdenas', 'Elena Castro Huamán', 'Andrés Romero Silva', 'Carmen Silva Tello',
+            'Roberto Diaz Palomino', 'Patricia Morales Rivas', 'Diego Castillo Neyra', 'Gabriela Luna Peralta',
+            'Ricardo Villanueva Paz', 'Rosa Gutiérrez Ramos', 'Fernando Sánchez Delgado', 'Lucía Campos Rivas',
+            'Alejandro Medina Soto', 'Isabel Vargas Cáceres', 'Manuel Aguilar Cruz', 'Teresa Juárez Delgado',
+            'Hugo Miranda Vega', 'Beatriz León Prado', 'Oscar Salazar Cabrera', 'Vanessa Herrera Fuentes',
+            'Francisco Ordóñez Gil', 'Gloria Méndez Ruiz', 'Victor Beltrán Soto', 'Silvia Reyes Farfán',
+            'Julia Cruzado Valera', 'Walter Oblitas Díaz', 'Eduardo Ponce Lozano', 'Estela Farfán Luna'
+        ];
+        return baseNames.map((name, i) => {
+            const daysAgo = Math.floor(i / 3);
+            return {
+                id: `cli-${i + 1}`,
+                nombre: name,
+                celular: '9' + Math.floor(10000000 + Math.random() * 90000000),
+                fecha: getRelativeDateStr(daysAgo)
+            };
+        });
+    }
+
+    if (table === 'ventas') {
+        const vendedorasList = ['Pool', 'Carlos', 'Yaret', 'Cesar', 'Willy', 'Liliana'];
+        const lunasNames = ['Resina Antireflex', 'Policarbonato HMC', 'Fotocromático Blue', 'Multifocal Digital', 'Alto Índice 1.67', 'Resina Ultra Clean'];
+        const monturasList = [
+            { id: 'mon-1', nombre: 'Ray-Ban Aviator Metal', precio: 250 },
+            { id: 'mon-2', nombre: 'Oakley Crosslink Sport', precio: 320 },
+            { id: 'mon-3', nombre: 'Carrera Acetato Negro', precio: 180 },
+            { id: 'mon-4', nombre: 'Tommy Hilfiger Azul', precio: 290 },
+            { id: 'mon-5', nombre: 'Vogue Cat Eye Carey', precio: 150 },
+            { id: 'mon-6', nombre: 'Police Titanium Gris', precio: 420 },
+            { id: 'mon-7', nombre: 'Guess Acetato Rojo', precio: 210 },
+            { id: 'mon-8', nombre: 'Nike Flex Running', precio: 340 }
+        ];
+
+        const sales = [];
+        for (let i = 0; i < 36; i++) {
+            const clId = `cli-${i + 1}`;
+            const mIndex = i % monturasList.length;
+            const montura = monturasList[mIndex];
+            const lunaName = lunasNames[i % lunasNames.length];
+            const vendedora = vendedorasList[i % vendedorasList.length];
+            const measure = `ESF -${(1 + (i % 5) * 0.5).toFixed(2)} CIL -${(0.25 * (i % 3)).toFixed(2)} EJE ${30 * (i % 6)}`;
+            
+            const total = montura.precio + 80 + (i * 2);
+            const advance = i % 4 === 0 ? total : total - (50 + i);
+            const balance = total - advance;
+            const method = i % 3 === 0 ? 'Efectivo' : (i % 3 === 1 ? 'Yape' : 'Visa');
+            const daysAgo = Math.floor(i / 3);
+
+            sales.push({
+                id: `vnt-${i + 1}`,
+                codigo_venta: `V${String(i + 1).padStart(3, '0')}`,
+                cliente_id: clId,
+                datos_compra: `${lunaName} | ${measure} | ${montura.nombre} | Consulta | | ${vendedora}`,
+                monto_total: parseFloat(total.toFixed(2)),
+                adelanto: parseFloat(advance.toFixed(2)),
+                saldo: parseFloat(balance.toFixed(2)),
+                metodo_pago: method,
+                fecha: getRelativeDateStr(daysAgo),
+                montura_id: montura.id
+            });
+        }
+        return sales;
+    }
+
+    if (table === 'ventas_pagos') {
+        const payments = [];
+        for (let i = 0; i < 36; i++) {
+            const vIndex = i + 1;
+            const daysAgo = Math.floor(i / 3);
+            const total = 80 + (i % 8) * 50;
+            payments.push({
+                id: `pgo-${i + 1}`,
+                venta_id: `vnt-${vIndex}`,
+                monto: parseFloat((total * 0.7).toFixed(2)),
+                metodo_pago: i % 3 === 0 ? 'Efectivo' : (i % 3 === 1 ? 'Yape' : 'Visa'),
+                fecha: getRelativeDateStr(daysAgo)
+            });
+        }
+        return payments;
+    }
+
+    if (table === 'egresos') {
+        const categories = ['Almuerzo', 'Internet', 'Expert Lab', 'SUNAT', 'Negosy', 'Agua', 'Luz', 'Otros'];
+        const descriptions = ['Almuerzo de vendedoras', 'Pago de plan mensual', 'Lunas laboratorio de recetas', 'Declaración tributaria', 'Licencia software', 'Consumo mensual agua', 'Consumo energía', 'Papelería y útiles'];
+        
+        const expenses = [];
+        for (let i = 0; i < 15; i++) {
+            const catIndex = i % categories.length;
+            const daysAgo = Math.floor(i * 0.8);
+            const amt = 20 + (i * 12);
+            expenses.push({
+                id: `egr-${i + 1}`,
+                codigo: `EG${String(i + 1).padStart(3, '0')}`,
+                categoria: categories[catIndex],
+                descripcion: descriptions[catIndex],
+                monto: parseFloat(amt.toFixed(2)),
+                metodo_pago: i % 2 === 0 ? 'Efectivo' : 'Yape',
+                fecha: getRelativeDateStr(daysAgo)
+            });
+        }
+        return expenses;
+    }
+    return [];
+}
+
+function loadMockTable(tableName) {
+    let data = localStorage.getItem(`mock_${tableName}`);
+    if (!data) {
+        data = getInitialMockData(tableName);
+        localStorage.setItem(`mock_${tableName}`, JSON.stringify(data));
+    } else {
+        data = JSON.parse(data);
+    }
+    return data;
+}
+
+function populateRelations(table, row) {
+    if (table === 'ventas') {
+        const clientes = loadMockTable('clientes');
+        const cliente = clientes.find(c => c.id === row.cliente_id);
+        if (cliente) {
+            row.clientes = { id: cliente.id, nombre: cliente.nombre, celular: cliente.celular };
+        } else {
+            row.clientes = null;
+        }
+
+        const pagos = loadMockTable('ventas_pagos');
+        const ventaPagos = pagos.filter(p => p.venta_id === row.id);
+        row.ventas_pagos = ventaPagos.map(p => ({ id: p.id, monto: p.monto, fecha: p.fecha, metodo_pago: p.metodo_pago }));
+    } else if (table === 'ventas_pagos') {
+        const ventas = loadMockTable('ventas');
+        const venta = ventas.find(v => v.id === row.venta_id);
+        if (venta) {
+            const clonedVenta = { ...venta };
+            populateRelations('ventas', clonedVenta);
+            row.ventas = clonedVenta;
+        } else {
+            row.ventas = null;
+        }
+    }
+}
+
+class MockSupabaseQueryBuilder {
+    constructor(tableName) {
+        this.tableName = tableName;
+        this.operation = 'select';
+        this.filters = [];
+        this.orderByField = null;
+        this.ascending = true;
+        this.limitCount = null;
+        this.insertRows = [];
+        this.updateData = null;
+        this.isSingle = false;
+    }
+
+    select(fields = '*') {
+        this.operation = 'select';
+        return this;
+    }
+
+    insert(rows) {
+        this.operation = 'insert';
+        this.insertRows = Array.isArray(rows) ? rows : [rows];
+        return this;
+    }
+
+    update(data) {
+        this.operation = 'update';
+        this.updateData = data;
+        return this;
+    }
+
+    delete() {
+        this.operation = 'delete';
+        return this;
+    }
+
+    eq(column, value) {
+        this.filters.push({ column, operator: 'eq', value });
+        return this;
+    }
+
+    gte(column, value) {
+        this.filters.push({ column, operator: 'gte', value });
+        return this;
+    }
+
+    lte(column, value) {
+        this.filters.push({ column, operator: 'lte', value });
+        return this;
+    }
+
+    not(column, operator, value) {
+        this.filters.push({ column, operator: 'is_not', value });
+        return this;
+    }
+
+    order(column, options = {}) {
+        this.orderByField = column;
+        this.ascending = options.ascending !== false;
+        return this;
+    }
+
+    limit(count) {
+        this.limitCount = count;
+        return this;
+    }
+
+    single() {
+        this.isSingle = true;
+        return this;
+    }
+
+    async then(resolve) {
+        try {
+            let data = await this.execute();
+            if (this.isSingle) {
+                data = data && data.length > 0 ? data[0] : null;
+            }
+            resolve({ data, error: null, count: data ? (Array.isArray(data) ? data.length : 1) : 0 });
+        } catch (err) {
+            resolve({ data: null, error: err, count: 0 });
+        }
+    }
+
+    async execute() {
+        let tableData = loadMockTable(this.tableName);
+
+        if (this.operation === 'select') {
+            let result = [...tableData];
+            result.forEach(row => {
+                populateRelations(this.tableName, row);
+            });
+
+            for (const f of this.filters) {
+                if (f.operator === 'is_not' && f.value === null) {
+                    result = result.filter(row => row[f.column] !== null && row[f.column] !== undefined && row[f.column] !== '');
+                } else if (f.operator === 'gte') {
+                    result = result.filter(row => row[f.column] >= f.value);
+                } else if (f.operator === 'lte') {
+                    result = result.filter(row => row[f.column] <= f.value);
+                } else {
+                    result = result.filter(row => row[f.column] == f.value);
+                }
+            }
+
+            if (this.orderByField) {
+                result.sort((a, b) => {
+                    let valA = a[this.orderByField];
+                    let valB = b[this.orderByField];
+                    if (valA === undefined || valA === null) return 1;
+                    if (valB === undefined || valB === null) return -1;
+                    if (typeof valA === 'string') {
+                        return this.ascending ? valA.localeCompare(valB) : valB.localeCompare(valA);
+                    }
+                    return this.ascending ? valA - valB : valB - valA;
+                });
+            }
+            if (this.limitCount !== null) {
+                result = result.slice(0, this.limitCount);
+            }
+            return result;
+        }
+
+        if (this.operation === 'insert') {
+            const newRows = this.insertRows.map(row => {
+                const newRow = { ...row };
+                if (!newRow.id) {
+                    newRow.id = generateUUID();
+                }
+                if (!newRow.created_at) {
+                    newRow.created_at = new Date().toISOString();
+                }
+                return newRow;
+            });
+            tableData.push(...newRows);
+            localStorage.setItem(`mock_${this.tableName}`, JSON.stringify(tableData));
+            newRows.forEach(row => {
+                populateRelations(this.tableName, row);
+            });
+            return newRows;
+        }
+
+        if (this.operation === 'update') {
+            let updatedRows = [];
+            tableData = tableData.map(row => {
+                let match = true;
+                for (const f of this.filters) {
+                    if (row[f.column] != f.value) {
+                        match = false;
+                        break;
+                    }
+                }
+                if (match) {
+                    const updated = { ...row, ...this.updateData };
+                    updatedRows.push(updated);
+                    return updated;
+                }
+                return row;
+            });
+            localStorage.setItem(`mock_${this.tableName}`, JSON.stringify(tableData));
+            updatedRows.forEach(row => {
+                populateRelations(this.tableName, row);
+            });
+            return updatedRows;
+        }
+
+        if (this.operation === 'delete') {
+            tableData = tableData.filter(row => {
+                let match = true;
+                for (const f of this.filters) {
+                    if (row[f.column] != f.value) {
+                        match = false;
+                        break;
+                    }
+                }
+                return !match;
+            });
+            localStorage.setItem(`mock_${this.tableName}`, JSON.stringify(tableData));
+            return [];
+        }
+    }
+}
+
+class MockSupabaseClient {
+    constructor() {
+        this.auth = {
+            getSession: async () => {
+                const sessionStr = localStorage.getItem('mock_session');
+                const session = sessionStr ? JSON.parse(sessionStr) : null;
+                return { data: { session }, error: null };
+            },
+            onAuthStateChange: (callback) => {
+                if (!window._mockAuthCallbacks) window._mockAuthCallbacks = [];
+                window._mockAuthCallbacks.push(callback);
+                const sessionStr = localStorage.getItem('mock_session');
+                const session = sessionStr ? JSON.parse(sessionStr) : null;
+                setTimeout(() => callback(session ? 'SIGNED_IN' : 'SIGNED_OUT', session), 10);
+            },
+            signInWithPassword: async ({ email, password }) => {
+                const username = email.split('@')[0];
+                const usuarios = loadMockTable('usuarios');
+                const user = usuarios.find(u => u.usuario === username && u.contraseña === password);
+                if (user) {
+                    const session = {
+                        user: {
+                            id: user.id,
+                            email: email,
+                            user_metadata: { role: user.rol, name: user.nombre }
+                        }
+                    };
+                    localStorage.setItem('mock_session', JSON.stringify(session));
+                    if (window._mockAuthCallbacks) {
+                        window._mockAuthCallbacks.forEach(cb => cb('SIGNED_IN', session));
+                    }
+                    return { data: { user, session }, error: null };
+                } else {
+                    return { data: null, error: { message: 'Usuario o contraseña incorrectos' } };
+                }
+            },
+            signOut: async () => {
+                localStorage.removeItem('mock_session');
+                if (window._mockAuthCallbacks) {
+                    window._mockAuthCallbacks.forEach(cb => cb('SIGNED_OUT', null));
+                }
+                return { error: null };
+            }
+        };
+    }
+
+    from(tableName) {
+        return new MockSupabaseQueryBuilder(tableName);
+    }
+}
+
+const _supabase = new MockSupabaseClient();
+
+
+
+/* ==========================================
+   CUSTOM NOTIFICATION & DIALOG SYSTEM
+   ========================================== */
+
+const customDialog = document.getElementById('customDialog');
+const dialogMessage = document.getElementById('customDialogMessage');
+const dialogConfirmBtn = document.getElementById('customDialogConfirm');
+const dialogCancelBtn = document.getElementById('customDialogCancel');
+
+/**
+ * Muestra una alerta personalizada (estilo Alert)
+ */
+function showCustomAlert(message, title = 'OPTICA ROMA') {
+    return new Promise((resolve) => {
+        const titleEl = document.getElementById('customDialogTitle');
+        if(titleEl) titleEl.innerText = title;
+        if(dialogMessage) dialogMessage.innerText = message;
+        
+        if(dialogCancelBtn) dialogCancelBtn.style.display = 'none'; 
+        if(dialogConfirmBtn) {
+            dialogConfirmBtn.innerText = 'Entendido';
+            dialogConfirmBtn.classList.remove('danger');
+        }
+        
+        if(customDialog) customDialog.style.display = 'flex';
+        document.body.classList.add('modal-open');
+
+        const handleConfirm = () => {
+            closeCustomDialog();
+            dialogConfirmBtn.removeEventListener('click', handleConfirm);
+            resolve(true);
+        };
+
+        if(dialogConfirmBtn) dialogConfirmBtn.addEventListener('click', handleConfirm);
+    });
+}
+
+/**
+ * Muestra una confirmación personalizada (estilo Confirm)
+ */
+function showCustomConfirm(message, options = {}) {
+    const { 
+        title = 'AVISO DEL SISTEMA', 
+        confirmText = 'Continuar', 
+        cancelText = 'Cancelar', 
+        isDanger = false 
+    } = options;
+
+    return new Promise((resolve) => {
+        const titleEl = document.getElementById('customDialogTitle');
+        if(titleEl) titleEl.innerText = title;
+        if(dialogMessage) dialogMessage.innerText = message;
+        
+        if(dialogCancelBtn) {
+            dialogCancelBtn.style.display = 'block';
+            dialogCancelBtn.innerText = cancelText;
+        }
+        
+        if(dialogConfirmBtn) {
+            dialogConfirmBtn.innerText = confirmText;
+            if (isDanger) {
+                dialogConfirmBtn.classList.add('danger');
+            } else {
+                dialogConfirmBtn.classList.remove('danger');
+            }
+        }
+        
+        if(customDialog) customDialog.style.display = 'flex';
+        document.body.classList.add('modal-open');
+
+        const onConfirm = () => {
+            cleanup();
+            resolve(true);
+        };
+
+        const onCancel = () => {
+            cleanup();
+            resolve(false);
+        };
+
+        const cleanup = () => {
+            closeCustomDialog();
+            if(dialogConfirmBtn) dialogConfirmBtn.removeEventListener('click', onConfirm);
+            if(dialogCancelBtn) dialogCancelBtn.removeEventListener('click', onCancel);
+        };
+
+        if(dialogConfirmBtn) dialogConfirmBtn.addEventListener('click', onConfirm);
+        if(dialogCancelBtn) dialogCancelBtn.addEventListener('click', onCancel);
+    });
+}
+
+function closeCustomDialog() {
+    if(customDialog) customDialog.style.display = 'none';
+    document.body.classList.remove('modal-open');
+}
+
+// Sidebar Toggle
+let sidebar = document.querySelector(".sidebar");
+let sidebarBtn = document.querySelector(".sidebarBtn");
+
+const menuOverlay = document.querySelector(".menu-overlay");
+
+sidebarBtn.addEventListener("click", ()=>{
+  sidebar.classList.toggle("active");
+  if(menuOverlay) menuOverlay.classList.toggle("active");
+});
+
+// Mobile Close Button Logic
+const mobileCloseBtn = document.getElementById('mobileCloseBtn');
+if(mobileCloseBtn) {
+    mobileCloseBtn.addEventListener('click', () => {
+        sidebar.classList.remove('active');
+        if(menuOverlay) menuOverlay.classList.remove("active");
+    });
+}
+
+// Close when clicking overlay
+if(menuOverlay) {
+    menuOverlay.addEventListener('click', () => {
+        sidebar.classList.remove('active');
+        menuOverlay.classList.remove("active");
+    });
+}
+
+// No need to change icon if it's just opening/closing drawer style
+// function menuBtnChange() {
+//  if(sidebar.classList.contains("active")){
+//    sidebarBtn.classList.replace("bx-menu", "bx-menu-alt-right");
+//  }else {
+//    sidebarBtn.classList.replace("bx-menu-alt-right", "bx-menu");
+//  }
+// }
+
+// FORMAT CURRENCY HELPER
+function formatCurrency(value) {
+    if (!value) return '';
+    let numberVal = parseFloat(value.replace(/[^0-9.-]+/g,""));
+    if (isNaN(numberVal)) return value;
+    return "S/. " + numberVal.toFixed(2);
+}
+
+// HELPER: Get local YYYY-MM-DD string
+function getLocalDateString(date = new Date()) {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+}
+
+// ==========================================
+// HELPER: Format Purchase Data for Display
+// ==========================================
+
+function formatPurchaseDataForDisplay(dataString) {
+    if (!dataString || dataString === 'Consulta') {
+        return '<span class="purchase-data-item">Consulta</span>';
+    }
+    
+    let parts = [];
+    if (dataString.includes('|')) {
+        // Structured format: Luna | Medida | Montura
+        parts = dataString.split('|').map(p => p.trim());
+    } else {
+        // Legacy formatted string
+        parts = dataString.split(' , ').map(p => p.trim());
+    }
+    
+    let html = '<div class="purchase-data">';
+    
+    if (dataString.includes('|')) {
+        if (parts[0]) html += `<span class="purchase-data-item"><span class="purchase-data-label">Luna:</span>${parts[0]}</span>`;
+        if (parts[1]) html += `<span class="purchase-data-item"><span class="purchase-data-label">Medida:</span>${parts[1]}</span>`;
+        if (parts[2]) html += `<span class="purchase-data-item"><span class="purchase-data-label">Montura:</span>${parts[2]}</span>`;
+        if (parts[3]) html += `<span class="purchase-data-item"><span class="purchase-data-label">Consulta:</span>${parts[3]}</span>`;
+        if (parts[4]) html += `<span class="purchase-data-item"><span class="purchase-data-label">Otros:</span>${parts[4]}</span>`;
+        if (parts[5]) html += `<span class="purchase-data-item"><span class="purchase-data-label">Vendedora:</span>${parts[5]}</span>`;
+    } else {
+        // Fallback for old records
+        if (parts.length === 1) {
+            html += `<span class="purchase-data-item">${parts[0]}</span>`;
+        } else if (parts.length === 2) {
+            html += `<span class="purchase-data-item"><span class="purchase-data-label">Luna:</span>${parts[0]}</span>`;
+            html += `<span class="purchase-data-item"><span class="purchase-data-label">Medida:</span>${parts[1]}</span>`;
+        } else if (parts.length >= 3) {
+            html += `<span class="purchase-data-item"><span class="purchase-data-label">Luna:</span>${parts[0]}</span>`;
+            html += `<span class="purchase-data-item"><span class="purchase-data-label">Medida:</span>${parts[1]}</span>`;
+            html += `<span class="purchase-data-item"><span class="purchase-data-label">Montura:</span>${parts[2]}</span>`;
+        }
+    }
+    
+    html += '</div>';
+    return html;
+}
+
+// ==========================================
+// HELPER: Format Payment Method Badge
+// ==========================================
+// Helper to format payment method badge (Supports split payments)
+function formatPaymentMethodBadge(method) {
+    if (!method) return '<span class="status-badge status-pending">N/A</span>';
+    
+    const getIcon = (type) => {
+        type = type.toLowerCase();
+        if (type.includes('efectivo')) return "<i class='bx bx-money' style='margin-right:5px;'></i>";
+        if (type.includes('yape') || type.includes('plin') || type.includes('transferencia')) return "<i class='bx bx-transfer' style='margin-right:5px;'></i>";
+        if (type.includes('tarjeta') || type.includes('visa')) return "<i class='bx bx-credit-card' style='margin-right:5px;'></i>";
+        return "";
+    };
+
+    // Check if it's a split payment (e.g., "Efectivo:50|Yape:30")
+    if (method.includes('|')) {
+        const parts = method.split('|');
+        const badgesHtml = parts.map(part => {
+            const [name, amount] = part.split(':');
+            const type = name.toLowerCase();
+            const colorClass = (type === 'efectivo') ? 'efectivo' : (type === 'yape' ? 'yape' : 'visa');
+            const displayAmount = amount ? `S/. ${parseFloat(amount).toFixed(2)}` : '';
+            return `
+                <span class="payment-badge payment-${colorClass}" style="margin-bottom: 4px; display: flex; flex-direction: column; align-items: flex-start; width: fit-content; padding: 4px 8px; line-height: 1;">
+                    <div style="display: flex; align-items: center; gap: 4px; font-weight: 600;">
+                        ${getIcon(name)}<span>${name}</span>
+                    </div>
+                    <span style="font-size: 10px; font-weight: 700; opacity: 0.9; margin-top: 2px; margin-left: 18px;">${displayAmount}</span>
+                </span>`;
+        }).join('');
+        return `<div class="payment-stack" style="display: flex; flex-direction: column; align-items: flex-start;">${badgesHtml}</div>`;
+    }
+
+    // Standard single payment
+    const type = method.toLowerCase();
+    const colorClass = (type === 'efectivo') ? 'efectivo' : (type === 'yape' ? 'yape' : 'visa');
+    return `<span class="payment-badge payment-${colorClass}" style="display: flex; align-items: center;">${getIcon(method)}${method}</span>`;
+}
+
+
+// SPA Navigation
+const navLinks = document.querySelectorAll('.nav-link'); // Select all nav-links (including nested ones)
+const sections = document.querySelectorAll('.content-section');
+
+navLinks.forEach(link => {
+    link.addEventListener('click', function(e) {
+        // Only prevent default if it's a link meant for navigation within the page
+        if(this.getAttribute('data-target')) {
+            e.preventDefault();
+            
+            // Remove active from all
+            navLinks.forEach(nav => nav.classList.remove('active'));
+            
+            // Add active to clicked
+            this.classList.add('active');
+            
+            // If it's a sub-link, maybe ensure parent is active?
+            // For now, simple behavior:
+            
+            const targetId = this.getAttribute('data-target');
+            
+            sections.forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            const targetSection = document.getElementById(targetId);
+            if(targetSection) {
+                targetSection.classList.add('active');
+            }
+        }
+    });
+});
+
+// Modal & Product Logic
+const modal = document.getElementById('addModal');
+const btnAdd = document.getElementById('btnAddLunal');
+const closeBtn = document.querySelector('.close-btn');
+const addForm = document.getElementById('addForm');
+const tableBody = document.querySelector('#lunasTable tbody');
+let isEditing = false;
+let currentEditRow = null;
+
+
+
+// Open Modal (Lunas) - Updated to populate dropdown
+if(btnAdd) {
+    btnAdd.addEventListener('click', () => {
+        isEditing = false;
+        currentEditRow = null;
+        addForm.reset();
+        document.getElementById('l_date').value = getLocalDateString();
+        document.querySelector('#addModal h2').innerText = 'Agregar Nueva Luna';
+        updateProviderDropdown();
+        modal.style.display = 'block';
+    });
+}
+
+// LABORATORIES DATA MANAGEMENT
+let laboratories = JSON.parse(localStorage.getItem('optica_laboratories')) || ['SHINGWA', 'CRISOL', 'EYES'];
+
+function saveLaboratories() {
+    localStorage.setItem('optica_laboratories', JSON.stringify(laboratories));
+}
+
+// Function to populate Laboratory Dropdown (datalist)
+function updateProviderDropdown() {
+    const datalist = document.getElementById('laboratoryOptions');
+    if(!datalist) return;
+    
+    datalist.innerHTML = '';
+    
+    laboratories.forEach(lab => {
+        const option = document.createElement('option');
+        option.value = lab;
+        datalist.appendChild(option);
+    });
+}
+
+// Close Modal
+if(closeBtn) {
+    closeBtn.addEventListener('click', () => {
+        modal.style.display = 'none';
+    });
+}
+
+// Close outside click
+window.addEventListener('click', (e) => {
+    if (e.target == modal) {
+        modal.style.display = 'none';
+    }
+});
+
+// Add New Product (Luna)
+if(addForm) {
+    addForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        // Get values
+        const code = document.getElementById('code').value;
+        const name = document.getElementById('name').value;
+        const laboratory = document.getElementById('laboratoryInput').value;
+        const measure = document.getElementById('measure').value;
+        const buyPrice = parseFloat(document.getElementById('buyPrice').value) || 0;
+        const sellPrice = parseFloat(document.getElementById('sellPrice').value) || 0;
+        const date = document.getElementById('l_date').value;
+
+        try {
+            if (isEditing && currentEditRow) {
+                const id = currentEditRow.getAttribute('data-id');
+                const { error } = await _supabase
+                    .from('lunas')
+                    .update({ 
+                        codigo: code, 
+                        nombre: name, 
+                        laboratorio: laboratory, 
+                        medida: measure, 
+                        precio_compra: buyPrice, 
+                        precio_venta: sellPrice, 
+                        fecha: date 
+                    })
+                    .eq('id', id);
+
+                if (error) throw error;
+            } else {
+                const { error } = await _supabase
+                    .from('lunas')
+                    .insert([{ 
+                        codigo: code, 
+                        nombre: name, 
+                        laboratorio: laboratory, 
+                        medida: measure, 
+                        precio_compra: buyPrice, 
+                        precio_venta: sellPrice, 
+                        fecha: date 
+                    }]);
+
+                if (error) throw error;
+            }
+
+            // Refresh table from DB
+            fetchLunas();
+            
+            // Clear & Close
+            addForm.reset();
+            modal.style.display = 'none';
+        } catch (error) {
+            console.error('Error saving luna:', error);
+            await showCustomAlert('Error al guardar: ' + error.message, 'ERROR DE GUARDADO');
+        }
+    });
+}
+
+// Fetch Lunas from Supabase
+async function fetchLunas() {
+    try {
+        const { data, error } = await _supabase
+            .from('lunas')
+            .select('*')
+            .order('codigo', { ascending: true });
+
+        if (error) throw error;
+
+        if (tableBody) {
+            tableBody.innerHTML = '';
+            data.forEach(luna => {
+                const newRow = document.createElement('tr');
+                newRow.setAttribute('data-id', luna.id);
+                newRow.innerHTML = `
+                    <td>${luna.codigo}</td>
+                    <td>${luna.nombre}</td>
+                    <td>${luna.laboratorio || ''}</td>
+                    <td>${luna.medida || ''}</td>
+                    <td>${formatCurrency(luna.precio_compra?.toString() || '0')}</td>
+                    <td>${formatCurrency(luna.precio_venta?.toString() || '0')}</td>
+                    <td>${luna.fecha}</td>
+                    <td class="actions-cell">
+                        <div class="actions-wrapper">
+                            <button class="icon-btn edit-btn"><i class='bx bxs-edit-alt'></i></button>
+                            <button class="icon-btn delete-btn"><i class='bx bxs-trash'></i></button>
+                        </div>
+                    </td>
+                `;
+                tableBody.appendChild(newRow);
+            });
+        }
+    } catch (error) {
+        console.error('Error fetching lunas:', error);
+    }
+}
+
+// Delete & Edit Logic (Event Delegation)
+if(tableBody) {
+    tableBody.addEventListener('click', async (e) => {
+        // Delete
+        if(e.target.closest('.delete-btn')) {
+            if(await showCustomConfirm('¿Estás seguro de eliminar este producto?', { title: 'ELIMINAR PRODUCTO', confirmText: 'Eliminar', isDanger: true })) {
+                const row = e.target.closest('tr');
+                const id = row.getAttribute('data-id');
+                
+                try {
+                    const { error } = await _supabase
+                        .from('lunas')
+                        .delete()
+                        .eq('id', id);
+
+                    if (error) throw error;
+                    row.remove();
+                } catch (error) {
+                    console.error('Error deleting luna:', error);
+                    await showCustomAlert('Error al eliminar');
+                }
+            }
+        }
+        
+        // Edit
+        if(e.target.closest('.edit-btn')) {
+            const row = e.target.closest('tr');
+            const cells = row.getElementsByTagName('td');
+            
+            // Populate Form
+            document.getElementById('code').value = cells[0].innerText;
+            document.getElementById('name').value = cells[1].innerText;
+            
+            updateProviderDropdown(); // Ensure options are there before setting value
+            document.getElementById('laboratoryInput').value = cells[2].innerText;
+            
+            document.getElementById('measure').value = cells[3].innerText;
+            
+            // Strip currency symbol for input
+            document.getElementById('buyPrice').value = cells[4].innerText.replace('S/. ', '');
+            document.getElementById('sellPrice').value = cells[5].innerText.replace('S/. ', '');
+            document.getElementById('l_date').value = cells[6].innerText;
+
+            
+            // Set Edit Mode
+            isEditing = true;
+            currentEditRow = row;
+            document.querySelector('#addModal h2').innerText = 'Editar Luna';
+            modal.style.display = 'block';
+        }
+
+    });
+}
+
+// Search Logic
+const searchInput = document.getElementById('searchInput');
+if(searchInput) {
+    searchInput.addEventListener('keyup', function() {
+        const filter = this.value.toLowerCase();
+        const rows = tableBody.getElementsByTagName('tr');
+        
+        for (let i = 0; i < rows.length; i++) {
+            const cells = rows[i].getElementsByTagName('td');
+            let match = false;
+            // Check all cells
+            for (let j = 0; j < cells.length - 1; j++) { // Exclude actions cell
+                if (cells[j]) {
+                    if (cells[j].innerText.toLowerCase().indexOf(filter) > -1) {
+                        match = true;
+                        break;
+                    }
+                }
+            }
+            if (match) {
+                rows[i].style.display = "";
+            } else {
+                rows[i].style.display = "none";
+            }
+        }
+    });
+}
+
+// Dropdown Menu Link Logic
+const iocnLinks = document.querySelectorAll(".iocn-link");
+iocnLinks.forEach(link => {
+    link.addEventListener("click", (e) => {
+        e.preventDefault(); // Prevent default anchor behavior
+        let arrowParent = link.parentElement; 
+        arrowParent.classList.toggle("showMenu");
+    });
+});
+
+// Logic for Monturas Section
+
+const modalMontura = document.getElementById('addMonturaModal');
+const btnAddMontura = document.getElementById('btnAddMontura');
+const closeBtnMontura = document.querySelector('.montura-close');
+const addFormMontura = document.getElementById('addMonturaForm');
+const tableBodyMonturas = document.querySelector('#monturasTable tbody');
+let isEditingMontura = false;
+let currentEditRowMontura = null;
+
+// Helper: Get Next Montura Code (queries Supabase directly)
+async function getNextMonturaCode() {
+    try {
+        const { data, error } = await _supabase
+            .from('monturas')
+            .select('codigo')
+            .order('codigo', { ascending: false })
+            .limit(1);
+        if (error || !data || data.length === 0) return '001';
+        const maxNum = parseInt(data[0].codigo) || 0;
+        return (maxNum + 1).toString().padStart(3, '0');
+    } catch {
+        return '001';
+    }
+}
+
+
+// Open Modal Montura
+if(btnAddMontura) {
+    btnAddMontura.addEventListener('click', async () => {
+        isEditingMontura = false;
+        currentEditRowMontura = null;
+        addFormMontura.reset();
+        
+        // Auto-generate Code from Supabase
+        document.getElementById('m_code').value = await getNextMonturaCode();
+        
+        // Reset stock fields
+        document.getElementById('m_stock').value = '';
+        document.getElementById('m_stock_available').value = '';
+        
+        document.querySelector('#addMonturaModal h2').innerText = 'Agregar Nueva Montura';
+        modalMontura.style.display = 'block';
+    });
+}
+
+// Sync Initial Stock to Available Stock when creating NEW montura
+const mStockInput = document.getElementById('m_stock');
+const mStockAvailInput = document.getElementById('m_stock_available');
+if (mStockInput && mStockAvailInput) {
+    mStockInput.addEventListener('input', () => {
+        if (!isEditingMontura) {
+            mStockAvailInput.value = mStockInput.value;
+        }
+    });
+}
+
+// Close Modal Montura
+if(closeBtnMontura) {
+    closeBtnMontura.addEventListener('click', () => {
+        modalMontura.style.display = 'none';
+    });
+}
+
+// Close outside click (Already covered by global listener, but specific check)
+window.addEventListener('click', (e) => {
+    if (e.target == modalMontura) {
+        modalMontura.style.display = 'none';
+    }
+});
+
+// Add New Montura
+if(addFormMontura) {
+    addFormMontura.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        // Get values
+        const code = document.getElementById('m_code').value;
+        const name = document.getElementById('m_name').value;
+        const stockTotal = parseInt(document.getElementById('m_stock').value) || 0;
+        const stockAvail = parseInt(document.getElementById('m_stock_available').value) || 0;
+        const sellPrice = parseFloat(document.getElementById('m_sell_price').value) || 0;
+        
+        try {
+            if (isEditingMontura && currentEditRowMontura) {
+                const id = currentEditRowMontura.getAttribute('data-id');
+                const { error } = await _supabase
+                    .from('monturas')
+                    .update({
+                        codigo: code,
+                        nombre: name,
+                        stock_total: stockTotal,
+                        stock_disponible: stockAvail,
+                        precio_venta: sellPrice
+                    })
+                    .eq('id', id);
+                if (error) throw error;
+            } else {
+                const { error } = await _supabase
+                    .from('monturas')
+                    .insert([{
+                        codigo: code,
+                        nombre: name,
+                        stock_total: stockTotal,
+                        stock_disponible: stockAvail,
+                        precio_venta: sellPrice
+                    }]);
+                if (error) throw error;
+            }
+            fetchMonturas();
+            addFormMontura.reset();
+            modalMontura.style.display = 'none';
+        } catch (error) {
+            console.error('Error saving montura:', error);
+            await showCustomAlert('Error al guardar montura: ' + (error.message || JSON.stringify(error)), 'ERROR DE GUARDADO');
+        }
+    });
+}
+
+// Fetch Monturas
+async function fetchMonturas() {
+    try {
+        const { data, error } = await _supabase
+            .from('monturas')
+            .select('*')
+            .order('codigo', { ascending: true });
+        if (error) throw error;
+
+        if (tableBodyMonturas) {
+            tableBodyMonturas.innerHTML = '';
+            data.forEach(m => {
+                const newRow = document.createElement('tr');
+                newRow.setAttribute('data-id', m.id);
+                newRow.innerHTML = `
+                    <td>${m.codigo}</td>
+                    <td>${m.nombre}</td>
+                    <td>${m.stock_total}(${m.stock_disponible})</td>
+                    <td>${formatCurrency(m.precio_venta?.toString())}</td>
+                    <td class="actions-cell">
+                        <div class="actions-wrapper">
+                            <button class="icon-btn edit-btn"><i class='bx bxs-edit-alt'></i></button>
+                            <button class="icon-btn delete-btn"><i class='bx bxs-trash'></i></button>
+                        </div>
+                    </td>
+                `;
+                tableBodyMonturas.appendChild(newRow);
+            });
+            updateDashboard();
+            updateClientProductDropdowns(); // Refresh dropdown in client modal
+        }
+    } catch (error) {
+        console.error('Error fetching monturas:', error);
+    }
+}
+
+// Delete Logic for Monturas
+if(tableBodyMonturas) {
+    tableBodyMonturas.addEventListener('click', async (e) => {
+        if(e.target.closest('.delete-btn')) {
+            if(await showCustomConfirm('¿Estás seguro de eliminar esta montura?', { title: 'ELIMINAR MONTURA', confirmText: 'Eliminar', isDanger: true })) {
+                const row = e.target.closest('tr');
+                const id = row.getAttribute('data-id');
+                try {
+                    const { error } = await _supabase.from('monturas').delete().eq('id', id);
+                    if (error) throw error;
+                    row.remove();
+                } catch (error) {
+                    console.error('Error deleting montura:', error);
+                    await showCustomAlert('Error al eliminar montura');
+                }
+            }
+        }
+        if(e.target.closest('.edit-btn')) {
+            const row = e.target.closest('tr');
+            const cells = row.getElementsByTagName('td');
+            
+            document.getElementById('m_code').value = cells[0].innerText;
+            document.getElementById('m_name').value = cells[1].innerText;
+            
+            // Extract total and available from format "Total(Available)"
+            const stockText = cells[2].innerText;
+            const stockMatch = stockText.match(/(\d+)\((\d+)\)/);
+            if (stockMatch) {
+                document.getElementById('m_stock').value = stockMatch[1];
+                document.getElementById('m_stock_available').value = stockMatch[2];
+            } else {
+                // Fallback for simple number
+                document.getElementById('m_stock').value = stockText;
+                document.getElementById('m_stock_available').value = stockText;
+            }
+            
+            const priceText = cells[3].innerText.replace('S/. ', '').replace(',', '');
+            document.getElementById('m_sell_price').value = priceText;
+            
+            // Set Edit Mode
+            isEditingMontura = true;
+            currentEditRowMontura = row;
+            document.querySelector('#addMonturaModal h2').innerText = 'Editar Montura';
+            modalMontura.style.display = 'block';
+        }
+
+    });
+}
+
+// Search Logic for Monturas
+const searchMonturasInput = document.getElementById('searchMonturasInput');
+if(searchMonturasInput && tableBodyMonturas) {
+    searchMonturasInput.addEventListener('keyup', function() {
+        const filter = this.value.toLowerCase();
+        const rows = tableBodyMonturas.getElementsByTagName('tr');
+        
+        for (let i = 0; i < rows.length; i++) {
+            const cells = rows[i].getElementsByTagName('td');
+            let match = false;
+            for (let j = 0; j < cells.length - 1; j++) {
+                if (cells[j]) {
+                    if (cells[j].innerText.toLowerCase().indexOf(filter) > -1) {
+                        match = true;
+                        break;
+                    }
+                }
+            }
+            if (match) {
+                rows[i].style.display = "";
+            } else {
+                rows[i].style.display = "none";
+            }
+        }
+    });
+}
+
+
+// Logic for Dashboard (Home)
+function updateDashboard() {
+    // 1. Update KPI Cards
+    const lunasTableBody = document.querySelector('#lunasTable tbody');
+    const monturasTableBody = document.querySelector('#monturasTable tbody');
+
+    // Helper to sum stock column (Index 5)
+    function calculateTotalStock(tbody) {
+        if (!tbody) return 0;
+        let total = 0;
+        const rows = tbody.querySelectorAll('tr');
+        rows.forEach(row => {
+            const cells = row.getElementsByTagName('td');
+            
+            // Determine Stock Index based on table (Heuristic or by ID if possible, but here we can just check length or specific tables)
+            // LunasTable has 7 cells. MonturasTable now has 6 cells (Code, Name, Stock, Buy, Sell, Actions)
+            // Stock is index 2 for Monturas.
+            
+            // However, this helper is generic. Let's make it specific or check ID.
+            // Since we pass `tbody`, we can check the parent table ID if we had access, or just assume standard if we passed specific tbodies.
+            
+            // BETTER: modify arguments to accept stockIndex.
+            
+            // But to minimize code changes in this specific function let's look at how it is called.
+            // It's called for monturasTableBody.
+            
+            // Let's refactor this function slightly or just hardcode for valid tables.
+            
+             if (cells.length > 2) {
+                 // For Monturas (Length 6), Stock is 2
+                 // For Lunas (Length 7), we don't sum stock (it's count).
+                 
+                 // If the table corresponds to Monturas, we use index 2.
+                 // We can check if `tbody` is `monturasTableBody`.
+                 if (tbody === monturasTableBody) {
+                    const stockVal = parseInt(cells[2].innerText);
+                     if (!isNaN(stockVal)) {
+                        total += stockVal;
+                    }
+                 }
+            }
+        });
+        return total;
+    }
+
+    const monturasStockTotal = calculateTotalStock(monturasTableBody);
+
+    const kpiMonturas = document.getElementById('kpi-monturas');
+
+    if(kpiMonturas) kpiMonturas.innerText = monturasStockTotal;
+
+
+    // 2. Update Low Stock Alerts
+    const alertList = document.getElementById('stockAlerts');
+    
+    if (alertList) {
+        alertList.innerHTML = ''; // Clear existing
+        let lowStockFound = false;
+
+        // Helper to check table for low stock
+        function checkTableStock(tableId, type) {
+            // Skip Lunas for stock alert
+            if (type === 'Luna') return;
+
+            const rows = document.querySelectorAll(`#${tableId} tbody tr`);
+
+            rows.forEach(row => {
+                const cells = row.getElementsByTagName('td');
+                
+                let stockIndex = 5; // Default (Old)
+                if (type === 'Montura') stockIndex = 2; // New Index for Monturas
+
+                if(cells.length > stockIndex) {
+                    const stockVal = parseInt(cells[stockIndex].innerText);
+                    const code = cells[0].innerText;
+                    const name = cells[1].innerText;
+                    
+                    if(!isNaN(stockVal) && stockVal < 5) {
+                        lowStockFound = true;
+                        const li = document.createElement('li');
+                        li.innerHTML = `<span>${type}: ${name} (Cod: ${code})</span> <span>Stock: ${stockVal}</span>`;
+                        alertList.appendChild(li);
+                    }
+                }
+            });
+        }
+
+        checkTableStock('lunasTable', 'Luna');
+        checkTableStock('monturasTable', 'Montura');
+
+        if(!lowStockFound) {
+            alertList.innerHTML = '<li class="empty-alert">Todo el stock está en niveles óptimos.</li>';
+        }
+    }
+
+    // 3. Update Frame Sales Stats
+    fetchMonturasSalesStats();
+}
+
+/**
+ * Counts frame sales from the 'ventas' table in Supabase
+ * filtered by Today and Current Week (Monday to Today).
+ */
+async function fetchMonturasSalesStats() {
+    try {
+        const today = new Date();
+        const year = today.getFullYear();
+        const month = String(today.getMonth() + 1).padStart(2, '0');
+        const dayOfMonth = String(today.getDate()).padStart(2, '0');
+        const dateTodayStr = `${year}-${month}-${dayOfMonth}`;
+
+        // Calculate Monday of the current week (local)
+        const monday = new Date(today);
+        const dayOfWeek = today.getDay() || 7;
+        if (dayOfWeek !== 1) monday.setDate(today.getDate() - (dayOfWeek - 1));
+        
+        const mYear = monday.getFullYear();
+        const mMonth = String(monday.getMonth() + 1).padStart(2, '0');
+        const mDay = String(monday.getDate()).padStart(2, '0');
+        const mondayStr = `${mYear}-${mMonth}-${mDay}`;
+
+        // 1. Fetch Today
+        const { count: countHoy, error: errorHoy } = await _supabase
+            .from('ventas')
+            .select('*', { count: 'exact', head: true })
+            .not('montura_id', 'is', null)
+            .eq('fecha', dateTodayStr);
+        
+        if (errorHoy) throw errorHoy;
+
+        // 2. Fetch Weekly
+        const { count: countSemana, error: errorSemana } = await _supabase
+            .from('ventas')
+            .select('*', { count: 'exact', head: true })
+            .not('montura_id', 'is', null)
+            .gte('fecha', mondayStr)
+            .lte('fecha', dateTodayStr);
+
+        if (errorSemana) throw errorSemana;
+
+        // Update UI
+        const dashHoy = document.getElementById('dash-monturas-hoy');
+        const dashSemana = document.getElementById('dash-monturas-semana');
+
+        if (dashHoy) dashHoy.innerText = countHoy || 0;
+        if (dashSemana) dashSemana.innerText = countSemana || 0;
+
+    } catch (err) {
+        console.error('Error fetching frame sales stats:', err);
+    }
+}
+
+async function showMonturaDetailReport(period) {
+    const modal = document.getElementById('monturaDetailReportModal');
+    const tableBody = document.querySelector('#monturaReportTable tbody');
+    const title = document.getElementById('monturaReportTitle');
+    
+    tableBody.innerHTML = '<tr><td colspan="2" style="text-align: center;">Cargando...</td></tr>';
+    modal.style.display = 'block';
+
+    try {
+        const today = new Date();
+        const year = today.getFullYear();
+        const month = String(today.getMonth() + 1).padStart(2, '0');
+        const dayOfMonth = String(today.getDate()).padStart(2, '0');
+        const dateTodayStr = `${year}-${month}-${dayOfMonth}`;
+
+        let query = _supabase.from('ventas').select('codigo_venta, datos_compra, fecha').not('montura_id', 'is', null);
+
+        if (period === 'hoy') {
+            title.innerText = 'Monturas Vendidas Hoy';
+            query = query.eq('fecha', dateTodayStr);
+        } else {
+            title.innerText = 'Monturas Vendidas Esta Semana';
+            const monday = new Date(today);
+            const dayOfWeek = today.getDay() || 7;
+            if (dayOfWeek !== 1) monday.setDate(today.getDate() - (dayOfWeek - 1));
+            const mYear = monday.getFullYear();
+            const mMonth = String(monday.getMonth() + 1).padStart(2, '0');
+            const mDay = String(monday.getDate()).padStart(2, '0');
+            const mondayStr = `${mYear}-${mMonth}-${mDay}`;
+            query = query.gte('fecha', mondayStr).lte('fecha', dateTodayStr);
+        }
+
+        const { data, error } = await query;
+        if (error) throw error;
+
+        tableBody.innerHTML = '';
+        if (data.length === 0) {
+            tableBody.innerHTML = '<tr><td colspan="3" style="text-align: center;">No hay monturas vendidas en este periodo.</td></tr>';
+            return;
+        }
+
+        if (period === 'hoy') {
+            let dailyTotal = 0;
+            data.forEach(sale => {
+                const parts = sale.datos_compra.split('|');
+                const monturasNames = parts[2] ? parts[2].split(',').map(n => n.trim()) : ['Sin nombre'];
+                
+                monturasNames.forEach(mName => {
+                    const qty = 1;
+                    dailyTotal += qty;
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${sale.codigo_venta}</td>
+                        <td>${mName}</td>
+                        <td style="text-align: center;">${qty}</td>
+                    `;
+                    tableBody.appendChild(row);
+                });
+            });
+            // Add total row for today
+            const totalRow = document.createElement('tr');
+            totalRow.style.backgroundColor = '#f0fff4';
+            totalRow.innerHTML = `
+                <td colspan="2" style="text-align: right; font-weight: bold; padding: 12px 15px;">TOTAL HOY:</td>
+                <td style="text-align: center; font-weight: bold; color: #2f855a;">${dailyTotal}</td>
+            `;
+            tableBody.appendChild(totalRow);
+        } else {
+            // Group Weekly by Day (Mon-Sat)
+            const daysNames = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+            const grouped = {};
+            
+            data.forEach(sale => {
+                // Parse date manually to avoid UTC shift issues
+                const [y, m, d] = sale.fecha.split('-').map(Number);
+                const dateObj = new Date(y, m - 1, d);
+                const dayIndex = dateObj.getDay();
+                if (dayIndex === 0) return; // Skip Sunday
+                
+                if (!grouped[dayIndex]) grouped[dayIndex] = [];
+                grouped[dayIndex].push(sale);
+            });
+
+            // Display grouped (from Monday 1 to Saturday 6)
+            for (let i = 1; i <= 6; i++) {
+                if (grouped[i]) {
+                    const headerRow = document.createElement('tr');
+                    headerRow.innerHTML = `<td colspan="3" class="day-header">${daysNames[i]}</td>`;
+                    tableBody.appendChild(headerRow);
+                    
+                    let dayTotal = 0;
+                    grouped[i].forEach(sale => {
+                        const parts = sale.datos_compra.split('|');
+                        const monturasNames = parts[2] ? parts[2].split(',').map(n => n.trim()) : ['Sin nombre'];
+                        
+                        monturasNames.forEach(mName => {
+                            const qty = 1;
+                            dayTotal += qty;
+                            const row = document.createElement('tr');
+                            row.innerHTML = `
+                                <td style="padding-left: 20px;">${sale.codigo_venta}</td>
+                                <td>${mName}</td>
+                                <td style="text-align: center;">${qty}</td>
+                            `;
+                            tableBody.appendChild(row);
+                        });
+                    });
+
+                    // Add total row for the day
+                    const totalRow = document.createElement('tr');
+                    totalRow.style.backgroundColor = '#f7fafc';
+                    totalRow.innerHTML = `
+                        <td colspan="2" style="text-align: right; font-weight: bold; padding: 10px 15px; font-size: 13px;">SUBTOTAL ${daysNames[i].toUpperCase()}:</td>
+                        <td style="text-align: center; font-weight: bold; color: #2d3748;">${dayTotal}</td>
+                    `;
+                    tableBody.appendChild(totalRow);
+                }
+            }
+        }
+
+        // Setup PDF export listener for this specific data
+        const btnExport = document.getElementById('btnExportMonturaPDF');
+        if (btnExport) {
+            btnExport.onclick = () => exportMonturaReportPDF(period, data);
+        }
+
+    } catch (err) {
+        console.error('Error fetching detail report:', err);
+        tableBody.innerHTML = '<tr><td colspan="2" style="text-align: center; color: red;">Error al cargar datos</td></tr>';
+    }
+}
+
+function exportMonturaReportPDF(period, data) {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+    
+    const titleText = period === 'hoy' ? 'REPORTE DE MONTURAS VENDIDAS - HOY' : 'REPORTE DE MONTURAS VENDIDAS - SEMANAL';
+    
+    doc.setFontSize(18);
+    doc.setTextColor(40);
+    doc.text(titleText, 14, 22);
+    
+    doc.setFontSize(11);
+    doc.setTextColor(100);
+    doc.text(`Fecha de generación: ${new Date().toLocaleString()}`, 14, 30);
+
+    const tableData = [];
+    if (period === 'hoy') {
+        let totalHoy = 0;
+        data.forEach(sale => {
+            const parts = sale.datos_compra.split('|');
+            const monturasNames = parts[2] ? parts[2].split(',').map(n => n.trim()) : ['Sin nombre'];
+            monturasNames.forEach(mName => {
+                const qty = 1;
+                totalHoy += qty;
+                tableData.push([sale.codigo_venta, mName, qty]);
+            });
+        });
+        tableData.push([
+            { content: 'TOTAL HOY:', colSpan: 2, styles: { halign: 'right', fontStyle: 'bold', fillColor: [240, 255, 244] } },
+            { content: totalHoy.toString(), styles: { halign: 'center', fontStyle: 'bold', textColor: [47, 133, 90], fillColor: [240, 255, 244] } }
+        ]);
+    } else {
+        const daysNames = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+        const grouped = {};
+        data.forEach(sale => {
+            const [y, m, d] = sale.fecha.split('-').map(Number);
+            const dateObj = new Date(y, m - 1, d);
+            const dayIndex = dateObj.getDay();
+            if (dayIndex === 0) return;
+            if (!grouped[dayIndex]) grouped[dayIndex] = [];
+            grouped[dayIndex].push(sale);
+        });
+
+        for (let i = 1; i <= 6; i++) {
+            if (grouped[i]) {
+                tableData.push([ { content: daysNames[i], colSpan: 3, styles: { fillColor: [56, 161, 105], textColor: [255, 255, 255], fontStyle: 'bold' } } ]);
+                let daySum = 0;
+                grouped[i].forEach(sale => {
+                    const parts = sale.datos_compra.split('|');
+                    const monturasNames = parts[2] ? parts[2].split(',').map(n => n.trim()) : ['Sin nombre'];
+                    monturasNames.forEach(mName => {
+                        const qty = 1;
+                        daySum += qty;
+                        tableData.push([sale.codigo_venta, mName, qty]);
+                    });
+                });
+                tableData.push([
+                    { content: `SUBTOTAL ${daysNames[i].toUpperCase()}:`, colSpan: 2, styles: { halign: 'right', fontStyle: 'bold', fillColor: [245, 245, 245] } },
+                    { content: daySum.toString(), styles: { halign: 'center', fontStyle: 'bold', fillColor: [245, 245, 245] } }
+                ]);
+            }
+        }
+    }
+
+    doc.autoTable({
+        startY: 35,
+        head: [['ID VENTA', 'NOMBRE DE MONTURA', 'CANT.']],
+        body: tableData,
+        theme: 'striped',
+        headStyles: { fillColor: [56, 161, 105] },
+        styles: { fontSize: 10 }
+    });
+
+    const fileName = `Reporte_Monturas_${period}_${new Date().toISOString().split('T')[0]}.pdf`;
+    doc.save(fileName);
+}
+
+// Event Listeners for Frame Sales Breakdown
+document.getElementById('dash-monturas-hoy-link')?.addEventListener('click', () => showMonturaDetailReport('hoy'));
+document.getElementById('dash-monturas-semana-link')?.addEventListener('click', () => showMonturaDetailReport('semana'));
+
+// Close Report Modal logic
+const modalReport = document.getElementById('monturaDetailReportModal');
+const closeReportBtn = document.querySelector('.report-modal-close');
+if(closeReportBtn) {
+    closeReportBtn.onclick = () => modalReport.style.display = 'none';
+}
+window.addEventListener('click', (event) => {
+    if (event.target == modalReport) {
+        modalReport.style.display = "none";
+    }
+});
+
+// Using MutationObserver to automatically update dashboard when tables change
+const configObserver = { childList: true, subtree: true };
+const callbackObserver = function(mutationsList, observer) {
+    for(const mutation of mutationsList) {
+        if (mutation.type === 'childList') {
+            updateDashboard();
+        }
+    }
+};
+const dashboardObserver = new MutationObserver(callbackObserver);
+const lunasTbody = document.querySelector('#lunasTable tbody');
+const monturasTbody = document.querySelector('#monturasTable tbody');
+
+if(lunasTbody) dashboardObserver.observe(lunasTbody, configObserver);
+if(monturasTbody) dashboardObserver.observe(monturasTbody, configObserver);
+
+// Login Logic
+const loginContainer = document.getElementById('loginContainer');
+const mainApp = document.getElementById('mainApp');
+const loginForm = document.getElementById('loginForm');
+const loginError = document.getElementById('loginError');
+const logoutBtn = document.getElementById('logoutBtn');
+
+// Check Session on Load
+async function checkSession() {
+    try {
+        const { data: { session }, error } = await _supabase.auth.getSession();
+        if (error) throw error;
+        
+        if (session) {
+            console.log('Session found, showing app');
+            showApp();
+        } else {
+            console.log('No session found, showing login');
+            showLogin();
+        }
+    } catch (err) {
+        console.warn('Session check warning (normal on some browsers):', err);
+        showLogin();
+    }
+}
+
+// Listen for Auth changes (Login/Logout)
+_supabase.auth.onAuthStateChange((event, session) => {
+    if (event === 'SIGNED_IN') {
+        showApp();
+    } else if (event === 'SIGNED_OUT') {
+        showLogin();
+    }
+});
+
+function showApp() {
+    if(loginContainer) loginContainer.style.display = 'none';
+    if(mainApp) {
+        mainApp.style.display = 'block';
+        updateDashboard(); // Refresh dashboard on show
+    }
+}
+
+function showLogin() {
+    if(mainApp) mainApp.style.display = 'none';
+    if(loginContainer) loginContainer.style.display = 'flex';
+}
+
+if(loginForm) {
+    loginForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const userInput = document.getElementById('username').value;
+        const pass = document.getElementById('password').value;
+
+        // Map short username to internal email format for Supabase
+        const email = userInput.includes('@') ? userInput : `${userInput}@optica.com`;
+
+        try {
+            const { data, error } = await _supabase.auth.signInWithPassword({
+                email: email,
+                password: pass,
+            });
+
+            if (error) {
+                loginError.innerText = 'Correo o contraseña incorrectos';
+                // Animation shake
+                const box = document.querySelector('.login-box');
+                box.style.animation = 'shake 0.5s';
+                setTimeout(() => box.style.animation = 'none', 500);
+            } else {
+                loginError.innerText = '';
+                // The onAuthStateChange listener will handle showing the app
+            }
+        } catch (err) {
+            console.error('Error during login:', err);
+            loginError.innerText = 'Error al conectar con el servidor';
+        }
+    });
+
+    // Add shake animation style dynamically
+    const style = document.createElement('style');
+    style.innerHTML = `
+        @keyframes shake {
+            0% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            50% { transform: translateX(10px); }
+            75% { transform: translateX(-10px); }
+            100% { transform: translateX(0); }
+        }
+    `;
+    document.head.appendChild(style);
+}
+
+if(logoutBtn) {
+    logoutBtn.addEventListener('click', async () => {
+        if(await showCustomConfirm('¿Cerrar sesión?', { title: 'CERRAR SESIÓN', confirmText: 'Salir', cancelText: 'Permanecer' })) {
+            const { error } = await _supabase.auth.signOut();
+            if (error) {
+                console.error('Error signing out:', error);
+            } else {
+                showLogin();
+                if(loginForm) loginForm.reset();
+            }
+        }
+    });
+}
+
+// ==========================================
+// EXPORT LUNAS & MONTURAS PDF LOGIC
+// ==========================================
+
+function setupExportLunas() {
+    const btnOpen = document.getElementById('btnOpenExportLunas');
+    const modal = document.getElementById('exportLunasModal');
+    const closeBtn = document.querySelector('.export-lunas-close');
+    const btnGenerate = document.getElementById('btnGenerateLunasPDF');
+
+    if (btnOpen && modal) {
+        btnOpen.addEventListener('click', () => {
+            document.getElementById('exportLunasStartDate').value = getLocalDateString();
+            document.getElementById('exportLunasEndDate').value = getLocalDateString();
+            modal.style.display = 'block';
+        });
+    }
+
+    if (closeBtn) {
+        closeBtn.addEventListener('click', () => {
+            modal.style.display = 'none';
+        });
+    }
+
+    if (btnGenerate) {
+        btnGenerate.addEventListener('click', () => {
+            const start = document.getElementById('exportLunasStartDate').value;
+            const end = document.getElementById('exportLunasEndDate').value;
+            generateLunasPDF(start, end);
+            modal.style.display = 'none';
+        });
+    }
+
+    window.addEventListener('click', (e) => {
+        if (e.target == modal) modal.style.display = 'none';
+    });
+}
+
+async function generateLunasPDF(startDate, endDate) {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF('l'); // Landscape for more columns
+
+    doc.setFontSize(18);
+    doc.text('Reporte de Lunas - OPTICA ROMA', 14, 20);
+    doc.setFontSize(11);
+    doc.text(`Rango: ${startDate} al ${endDate}`, 14, 30);
+    doc.text(`Generado: ${new Date().toLocaleString()}`, 14, 37);
+
+    const rows = [];
+    const tableRows = document.querySelectorAll('#lunasTable tbody tr');
+
+    tableRows.forEach(row => {
+        const cells = row.querySelectorAll('td');
+        if (cells.length >= 7) {
+            const date = cells[6].innerText;
+            if (date >= startDate && date <= endDate) {
+                rows.push([
+                    cells[0].innerText, // Code
+                    cells[1].innerText, // Name
+                    cells[2].innerText, // Lab
+                    cells[3].innerText, // Measure
+                    cells[4].innerText, // Buy Price
+                    cells[5].innerText, // Sell Price
+                    date               // Date
+                ]);
+            }
+        }
+    });
+
+    if (rows.length > 0) {
+        doc.autoTable({
+            startY: 45,
+            head: [['Código', 'Nombre', 'Laboratorio', 'Medida', 'P. Compra', 'P. Venta', 'Fecha']],
+            body: rows,
+            theme: 'grid',
+            headStyles: { fillColor: [0, 153, 0] }
+        });
+        doc.save(`Reporte_Lunas_${startDate}_${endDate}.pdf`);
+    } else {
+        await showCustomAlert('No se encontraron lunas en el rango de fechas seleccionado.', 'REPORTE VACÍO');
+    }
+}
+
+function setupExportMonturas() {
+    const btnOpen = document.getElementById('btnOpenExportMonturas');
+    const modal = document.getElementById('exportMonturasModal');
+    const closeBtn = document.querySelector('.export-monturas-close');
+    const btnGenerate = document.getElementById('btnGenerateMonturasPDF');
+
+    if (btnOpen && modal) {
+        btnOpen.addEventListener('click', () => {
+            document.getElementById('exportMonturasStartDate').value = getLocalDateString();
+            document.getElementById('exportMonturasEndDate').value = getLocalDateString();
+            modal.style.display = 'block';
+        });
+    }
+
+    if (closeBtn) {
+        closeBtn.addEventListener('click', () => {
+            modal.style.display = 'none';
+        });
+    }
+
+    if (btnGenerate) {
+        btnGenerate.addEventListener('click', () => {
+            const start = document.getElementById('exportMonturasStartDate').value;
+            const end = document.getElementById('exportMonturasEndDate').value;
+            generateMonturasPDF(start, end);
+            modal.style.display = 'none';
+        });
+    }
+
+    window.addEventListener('click', (e) => {
+        if (e.target == modal) modal.style.display = 'none';
+    });
+}
+
+async function generateMonturasPDF(startDate, endDate) {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+
+    doc.setFontSize(18);
+    doc.text('Reporte de Monturas - OPTICA ROMA', 14, 20);
+    doc.setFontSize(11);
+    doc.text(`Rango: ${startDate} al ${endDate}`, 14, 30);
+    doc.text(`Generado: ${new Date().toLocaleString()}`, 14, 37);
+
+    const rows = [];
+    const tableRows = document.querySelectorAll('#monturasTable tbody tr');
+
+    tableRows.forEach(row => {
+        const cells = row.querySelectorAll('td');
+        if (cells.length >= 5) {
+            const date = cells[4].innerText;
+            if (date >= startDate && date <= endDate) {
+                rows.push([
+                    cells[0].innerText, // Code
+                    cells[1].innerText, // Name
+                    cells[2].innerText, // Stock
+                    cells[3].innerText, // Sell Price
+                    date               // Date
+                ]);
+            }
+        }
+    });
+
+    if (rows.length > 0) {
+        doc.autoTable({
+            startY: 45,
+            head: [['Código', 'Nombre', 'Stock', 'Precio Venta', 'Fecha']],
+            body: rows,
+            theme: 'grid',
+            headStyles: { fillColor: [0, 153, 0] }
+        });
+        doc.save(`Reporte_Monturas_${startDate}_${endDate}.pdf`);
+    } else {
+        await showCustomAlert('No se encontraron monturas en el rango de fechas seleccionado.', 'REPORTE VACÍO');
+    }
+}
+
+
+
+// HELPER: Auto-select numeric inputs on focus for better UX
+function setupAutoSelectOnFocus() {
+    const fields = [
+        'buyPrice', 'sellPrice', 
+        'm_sellPrice', 'm_stock',
+        'c_total', 'c_advance',
+        'e_amount', 'split_amount_1', 'split_amount_2'
+    ];
+    
+    fields.forEach(id => {
+        const input = document.getElementById(id);
+        if (input) {
+            input.addEventListener('focus', function() {
+                // Use a slight timeout to ensure selection works on some browsers
+                setTimeout(() => this.select(), 10);
+            });
+        }
+    });
+}
+
+// User Management Logic
+const btnAddUser = document.getElementById('btnAddUser');
+if(btnAddUser) {
+    btnAddUser.addEventListener('click', async () => {
+        await showCustomAlert('Funcionalidad de "Crear Nuevo Usuario" disponible en la versión completa con Base de Datos.', 'PROXIMAMENTE');
+    });
+}
+
+// ==========================================
+// HELPER: Decrement Montura Stock
+// ==========================================
+
+async function decrementMonturaStock(monturaName, transactionDate) {
+    if (!monturaName) return true; // No montura selected, proceed normally
+    
+    const monturasRows = document.querySelectorAll('#monturasTable tbody tr');
+    
+    for (let row of monturasRows) {
+        const cells = row.getElementsByTagName('td');
+        if (cells.length > 2) {
+            const name = cells[1].innerText; // Column 1 is Name
+            
+            if (name === monturaName) {
+                const stockCell = cells[2]; // Column 2 is Stock
+                const stockText = stockCell.innerText;
+                
+                // Parse format "Total(Available)"
+                const match = stockText.match(/(\d+)\((\d+)\)/);
+                
+                if (match) {
+                    const total = parseInt(match[1]);
+                    let available = parseInt(match[2]);
+                    
+                    if (available <= 0) {
+                        await showCustomAlert(`No hay stock disponible para la montura "${monturaName}".`, 'STOCK AGOTADO');
+                        return false;
+                    }
+                    
+                    // Decrement available
+                    available--;
+                    stockCell.innerText = `${total}(${available})`;
+                    return true;
+                } else {
+                    // Fallback for old format
+                    const currentStock = parseInt(stockText);
+                    if (isNaN(currentStock) || currentStock <= 0) {
+                        await showCustomAlert(`No hay stock disponible.`, 'STOCK AGOTADO');
+                        return false;
+                    }
+                    stockCell.innerText = `${currentStock}(${currentStock - 1})`;
+                    return true;
+                }
+            }
+        }
+    }
+    
+    // Montura not found in table
+    await showCustomAlert(`No se encontró la montura "${monturaName}" en el inventario.`, 'MONTAJE NO ENCONTRADO');
+    return false;
+}
+
+// ==========================================
+// HELPER: Increment Montura Stock
+// ==========================================
+
+function incrementMonturaStock(monturaName) {
+    if (!monturaName) return; // No montura to increment
+    
+    const monturasRows = document.querySelectorAll('#monturasTable tbody tr');
+    
+    for (let row of monturasRows) {
+        const cells = row.getElementsByTagName('td');
+        if (cells.length > 2) {
+            const name = cells[1].innerText; // Column 1 is Name
+            
+            if (name === monturaName) {
+                const stockCell = cells[2]; // Column 2 is Stock
+                const stockText = stockCell.innerText;
+                const match = stockText.match(/(\d+)\((\d+)\)/);
+                
+                if (match) {
+                    const total = match[1];
+                    let available = parseInt(match[2]);
+                    available++;
+                    stockCell.innerText = `${total}(${available})`;
+                } else {
+                    // Fallback
+                    const currentStock = parseInt(stockText);
+                    if (!isNaN(currentStock)) {
+                        stockCell.innerText = `${currentStock}(${currentStock + 1})`;
+                    }
+                }
+                
+                return;
+            }
+        }
+    }
+}
+
+// ==========================================
+// CLIENTS LOGIC
+// ==========================================
+
+const modalClient = document.getElementById('addClientModal');
+const btnAddClient = document.getElementById('btnAddClient');
+const closeBtnClient = document.querySelector('.client-close');
+const addFormClient = document.getElementById('addClientForm');
+const tableBodyClients = document.querySelector('#clientsTable tbody');
+let isEditingClient = false;
+let currentEditRowClient = null;
+let originalMonturaId = null; // Track original montura ID when editing
+let originalMonturaIds = null; // Track multiple original IDs
+let originalMonturaName = null; // Track original montura name when editing
+let initialAdvanceOnEdit = 0; // TRACK INITIAL ADVANCE
+let initialTotalOnEdit = 0; // TRACK INITIAL TOTAL
+let originalConsultaName = null; // TRACK ORIGINAL DOCTOR FOR CLEANUP
+let originalSaleDate = null; // TRACK ORIGINAL DATE FOR CLEANUP
+let originalEgresoId = null; // TRACK ORIGINAL EGRESO LINK
+let selectedMonturas = []; // Array of {id, name} for current form
+
+
+// Helper: Calculate Balance
+function calculateBalance() {
+    const total = parseFloat(document.getElementById('c_total').value) || 0;
+    const advance = parseFloat(document.getElementById('c_advance').value) || 0;
+    const balance = total - advance;
+    document.getElementById('c_balance').value = formatCurrency(balance.toString());
+}
+
+// Event Listeners for Balance Calc
+if(document.getElementById('c_total') && document.getElementById('c_advance')) {
+    document.getElementById('c_total').addEventListener('input', calculateBalance);
+    document.getElementById('c_advance').addEventListener('input', calculateBalance);
+}
+
+
+// Open Modal Client
+const bAddCl = getEl('btnAddClient');
+if(bAddCl) {
+    bAddCl.addEventListener('click', () => {
+        const afCl = getEl('addClientForm');
+        if (afCl) afCl.reset();
+        
+        // RESET TRACKING VARIABLES FOR NEW SALE
+        isEditingClient = false;
+        currentEditRowClient = null;
+        originalConsultaName = null;
+        originalSaleDate = null;
+        originalEgresoId = null;
+        initialAdvanceOnEdit = 0;
+        selectedMonturas = [];
+        
+        const h2 = document.querySelector('#addClientModal h2');
+        if (h2) h2.innerText = 'Agregar Nuevo Cliente';
+        
+        const cidInput = getEl('c_id');
+        const cdateInput = getEl('c_date');
+        const cbalInput = getEl('c_balance');
+        
+        if (cidInput) cidInput.value = '';
+        if (cdateInput) cdateInput.value = getLocalDateString();
+        if (cbalInput) cbalInput.value = 'S/. 0.00';
+        
+        // Reset and Populate Dropdowns
+        updateClientProductDropdowns();
+
+        // Reset split payment UI
+        const chkSP = getEl('chk_split_payment');
+        const spCont = getEl('split_payment_container');
+        const snCont = getEl('single_payment_container');
+        if (chkSP) chkSP.checked = false;
+        if (spCont) spCont.style.display = 'none';
+        if (snCont) snCont.style.display = 'block';
+        const cPM = getEl('c_payment_method');
+        if (cPM) cPM.required = true;
+        
+        const mCl = getEl('addClientModal');
+        if (mCl) mCl.style.display = 'block';
+    });
+}
+
+// ==========================================
+// DYNAMIC PRODUCT SELECTION LOGIC
+// ==========================================
+
+// Helper for robust element acquisition
+function getEl(id) {
+    return document.getElementById(id);
+}
+
+
+// Fetch and populate vendedoras from Supabase
+async function fetchVendedoras() {
+    const el = document.getElementById('sel_vendedora');
+    const container = document.getElementById('vendedorasListContainer');
+    
+    if (!el) return;
+
+    try {
+        const { data, error } = await _supabase
+            .from('vendedoras')
+            .select('*')
+            .order('nombre', { ascending: true });
+        
+        if (error) throw error;
+
+        // Populate Main Dropdown
+        el.innerHTML = '<option value="">Vendedora</option>';
+        
+        // Populate Management List
+        if (container) container.innerHTML = '';
+
+        if (!data || data.length === 0) return;
+
+        data.forEach(v => {
+            // Dropdown option
+            const opt = document.createElement('option');
+            opt.value = v.nombre;
+            opt.text = v.nombre;
+            el.appendChild(opt);
+
+            // Management item
+            if (container) {
+                const item = document.createElement('div');
+                item.className = 'vendedora-item';
+                item.innerHTML = `
+                    <span>${v.nombre}</span>
+                    <button class="btn-delete-v" onclick="deleteVendedora('${v.nombre}')">
+                        <i class='bx bx-trash'></i>
+                    </button>
+                `;
+                container.appendChild(item);
+            }
+        });
+    } catch (err) {
+        console.error('Error in fetchVendedoras:', err);
+    }
+}
+
+// Delete vendedora logic
+async function deleteVendedora(name) {
+    const confirm = await showCustomConfirm(`¿Estás seguro de que deseas eliminar a "${name}"? Esta acción no se puede deshacer.`, {
+        title: 'ELIMINAR VENDEDORA',
+        confirmText: 'Eliminar',
+        isDanger: true
+    });
+
+    if (confirm) {
+        try {
+            const { error } = await _supabase
+                .from('vendedoras')
+                .delete()
+                .eq('nombre', name);
+            
+            if (error) throw error;
+
+            await fetchVendedoras();
+            await showCustomAlert(`Vendedora "${name}" eliminada.`, 'EXITO');
+        } catch (err) {
+            console.error('Error deleting vendedora:', err);
+            await showCustomAlert('No se pudo eliminar la vendedora. Es posible que tenga ventas asociadas.', 'ERROR');
+        }
+    }
+}
+
+// Open stylized modal for new seller
+const bAddVend = getEl('btnAddVendedora');
+if (bAddVend) {
+    bAddVend.addEventListener('click', () => {
+        const mVend = getEl('addVendedoraModal');
+        if (mVend) {
+            mVend.style.display = 'block';
+            fetchVendedoras(); // Refresh list when opening
+        }
+    });
+}
+
+// Close seller modal
+const cBtnVend = document.querySelector('.vendedora-close');
+if (cBtnVend) {
+    cBtnVend.addEventListener('click', () => {
+        const mVend = getEl('addVendedoraModal');
+        if (mVend) mVend.style.display = 'none';
+    });
+}
+
+// Submit new seller to Supabase and update dropdown
+const afVendedora = getEl('addVendedoraForm');
+if (afVendedora) {
+    afVendedora.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const vInput = getEl('v_name');
+        const vName = vInput ? vInput.value.trim() : '';
+        if (!vName) return;
+
+        try {
+            const { error } = await _supabase
+                .from('vendedoras')
+                .insert([{ nombre: vName }]);
+            
+            if (error) throw error;
+
+            await fetchVendedoras();
+            
+            const sVendedora = getEl('sel_vendedora');
+            if (sVendedora) sVendedora.value = vName;
+            
+            updatePurchaseDataString();
+            const mVendedora = getEl('addVendedoraModal');
+            if (mVendedora) mVendedora.style.display = 'none';
+            afVendedora.reset();
+            await showCustomAlert(`Vendedora ${vName} agregada correctamente`, 'EXITO');
+        } catch (err) {
+            console.error('Error adding vendedora:', err);
+            await showCustomAlert('Error al guardar la vendedora', 'ERROR');
+        }
+    });
+}
+
+let lunasData = {}; // Structure: { "LunaName": ["Measure1", "Measure2"] }
+let monturasList = []; // Structure: ["MonturaName"]
+
+function updateClientProductDropdowns() {
+    // 1. Fetch persistent vendedoras
+    fetchVendedoras();
+
+    // 2. Harvest Monturas Data
+    monturasList = [];
+    const tableMont = getEl('monturasTable');
+    if (tableMont) {
+        const monturasRows = tableMont.querySelectorAll('tbody tr');
+        monturasRows.forEach(row => {
+            const id = row.getAttribute('data-id');
+            const cells = row.getElementsByTagName('td');
+            if(cells.length > 1) {
+                const name = cells[1].innerText;
+                if (!monturasList.some(m => m.id === id)) {
+                    monturasList.push({ id, name });
+                }
+            }
+        });
+    }
+
+    // 3. Reset Luna Inputs
+    const cLunaName = getEl('c_luna_name');
+    const cLunaMeasure = getEl('c_luna_measure');
+    if(cLunaName) cLunaName.value = '';
+    if(cLunaMeasure) cLunaMeasure.value = '';
+
+    // 4. Reset Tags & Pivot
+    selectedMonturas = [];
+    renderMonturaTags();
+    
+    // 3. Populate Monturas Pivot Dropdown
+    const smPivot = getEl('sel_montura_pivot');
+    if (smPivot) {
+        smPivot.innerHTML = '<option value="">Seleccionar Montura</option>';
+        monturasList.forEach(m => {
+            const opt = document.createElement('option');
+            opt.value = m.id;
+            opt.text = m.name;
+            smPivot.appendChild(opt);
+        });
+    }
+    
+    // Reset Result
+    const cDataInput = getEl('c_data');
+    if (cDataInput) cDataInput.value = '';
+    
+    // Reset Otros
+    const cOthers = getEl('c_others');
+    if(cOthers) {
+        cOthers.value = '';
+    }
+    // Reset Vendedora
+    const selVendedora = getEl('sel_vendedora');
+    if(selVendedora) selVendedora.value = '';
+    
+    // Reset Consulta
+    const selConsulta = getEl('sel_consulta');
+    if(selConsulta) selConsulta.value = '';
+
+    // FINAL SYNC
+    updatePurchaseDataString();
+}
+
+function renderMonturaTags() {
+    const monturasTagsContainer = getEl('selected_monturas_tags');
+    if (!monturasTagsContainer) return;
+    monturasTagsContainer.innerHTML = '';
+    
+    selectedMonturas.forEach((m, index) => {
+        const tag = document.createElement('div');
+        tag.className = 'montura-tag';
+        tag.style.cssText = 'background: #ebf8ff; color: #2b6cb0; border: 1px solid #bee3f8; padding: 4px 10px; border-radius: 20px; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; border-bottom: 2px solid #90cdf4;';
+        
+        tag.innerHTML = `
+            <i class='bx bx-glasses' style='font-size: 16px;'></i>
+            <span>${m.name}</span>
+            <i class='bx bx-x' style='cursor: pointer; font-size: 18px; color: #c53030; background: #fff5f5; border-radius: 50%;' onclick="removeMonturaTag(${index})"></i>
+        `;
+        monturasTagsContainer.appendChild(tag);
+    });
+    updatePurchaseDataString();
+}
+
+window.removeMonturaTag = function(index) {
+    selectedMonturas.splice(index, 1);
+    renderMonturaTags();
+};
+
+const smPivotEl = getEl('sel_montura_pivot');
+if(smPivotEl) {
+    smPivotEl.addEventListener('change', function() {
+        if (this.selectedIndex > 0) {
+            const id = this.value;
+            const name = this.options[this.selectedIndex].text;
+            
+            // Avoid duplicates in tag list
+            if (!selectedMonturas.some(m => m.id === id)) {
+                selectedMonturas.push({ id, name });
+                renderMonturaTags();
+            }
+            
+            this.selectedIndex = 0; // Reset pivot
+        }
+    });
+}
+
+// Helper to toggle dropdowns
+function toggleProductSelection(enable) {
+    const clName = getEl('c_luna_name');
+    const clMeas = getEl('c_luna_measure');
+    const clPrice = getEl('c_luna_price');
+    const smPiv = getEl('sel_montura_pivot');
+    const cmPrice = getEl('c_montura_price');
+    const mtTagsCont = getEl('selected_monturas_tags');
+
+    if(clName) clName.disabled = !enable;
+    if(clMeas) clMeas.disabled = !enable;
+    if(clPrice) clPrice.disabled = !enable;
+    if(smPiv) smPiv.disabled = !enable;
+    if(cmPrice) cmPrice.disabled = !enable;
+    
+    // Tags can still be removed if enabled
+    if (mtTagsCont) {
+        mtTagsCont.style.pointerEvents = enable ? 'auto' : 'none';
+        mtTagsCont.style.opacity = enable ? '1' : '0.6';
+    }
+    
+    if(enable) {
+        updatePurchaseDataString();
+    }
+}
+
+// Listeners for other inputs
+const sCons = getEl('sel_consulta');
+if(sCons) sCons.addEventListener('change', updatePurchaseDataString);
+const cOth = getEl('c_others');
+if(cOth) cOth.addEventListener('input', updatePurchaseDataString);
+const sVend = getEl('sel_vendedora');
+if(sVend) sVend.addEventListener('change', updatePurchaseDataString);
+    
+// Split Payment Toggle Logic
+const chkSplitPayment = document.getElementById('chk_split_payment');
+const splitPaymentContainer = document.getElementById('split_payment_container');
+const singlePaymentContainer = document.getElementById('single_payment_container');
+// Split Payment Toggle Logic
+const ckSplitPayment = getEl('chk_split_payment');
+if (ckSplitPayment) {
+    ckSplitPayment.addEventListener('change', function() {
+        const spPContainer = getEl('split_payment_container');
+        const snPContainer = getEl('single_payment_container');
+        const cpMethod = getEl('c_payment_method');
+        if (this.checked) {
+            if (spPContainer) spPContainer.style.display = 'block';
+            if (snPContainer) snPContainer.style.display = 'none';
+            if (cpMethod) cpMethod.required = false;
+        } else {
+            if (spPContainer) spPContainer.style.display = 'none';
+            if (snPContainer) snPContainer.style.display = 'block';
+            if (cpMethod) cpMethod.required = true;
+        }
+    });
+}
+
+
+// Listeners for Luna inputs
+const cIdInp = getEl('c_id');
+if(cIdInp) cIdInp.addEventListener('input', updatePurchaseDataString);
+const cLNameInp = getEl('c_luna_name');
+if(cLNameInp) cLNameInp.addEventListener('input', updatePurchaseDataString);
+const cLMInp = getEl('c_luna_measure');
+if(cLMInp) cLMInp.addEventListener('input', updatePurchaseDataString);
+const cLPriceInp = getEl('c_luna_price');
+if(cLPriceInp) cLPriceInp.addEventListener('input', updatePurchaseDataString);
+const cMPriceInp = getEl('c_montura_price');
+if(cMPriceInp) cMPriceInp.addEventListener('input', updatePurchaseDataString);
+
+
+function updatePurchaseDataString() {
+    const sConsulta = getEl('sel_consulta');
+    const clnName = getEl('c_luna_name');
+    const clnMeasure = getEl('c_luna_measure');
+    const clnPrice = getEl('c_luna_price');
+    const cmPrice = getEl('c_montura_price');
+    const cOtherFields = getEl('c_others');
+    const sVendedora = getEl('sel_vendedora');
+    const cDI = getEl('c_data');
+
+    const consulta = sConsulta ? sConsulta.value : '';
+    
+    let lunaName = clnName ? clnName.value.trim() : '';
+    if (lunaName && clnPrice && clnPrice.value) {
+        lunaName += ` (S/. ${parseFloat(clnPrice.value).toFixed(2)})`;
+    }
+    
+    const measure = clnMeasure ? clnMeasure.value : '';
+    
+    // Tag-based monturas (selectedMonturas is a global array)
+    let monturasText = selectedMonturas.length > 0 ? selectedMonturas.map(m => m.name).join(', ') : '';
+    if (monturasText && cmPrice && cmPrice.value) {
+        monturasText += ` (S/. ${parseFloat(cmPrice.value).toFixed(2)})`;
+    }
+    
+    const others = cOtherFields ? cOtherFields.value : '';
+    const vendedora = sVendedora ? sVendedora.value : '';
+    
+    // Use structured format Luna|Measure|MonturaText|Consulta|Otros|Vendedora
+    if (cDI) {
+        cDI.value = `${lunaName}|${measure}|${monturasText}|${consulta}|${others}|${vendedora}`;
+    }
+}
+
+// Edit Mode - Load existing data string back into dropdowns (Best Effort)
+// Since the string is constructed, we can try to deconstruct it or just let user re-select.
+// For now, let's keep it simple: If editing, we might just show the string.
+// BUT, user asked for this flow.
+// Strategy: When editing, try to match text. If not perfect match, just show string in readonly?
+// Actually the request implies using this for CREATION.
+// For editing, let's just clear dropdowns or try to match.
+
+
+// Close Modal Client
+const cBClnt = document.querySelector('.client-close');
+if(cBClnt) {
+    cBClnt.addEventListener('click', () => {
+        const mClnt = getEl('addClientModal');
+        if (mClnt) mClnt.style.display = 'none';
+    });
+}
+
+// Close outside click
+window.addEventListener('click', (e) => {
+    const mClntModal = getEl('addClientModal');
+    if (mClntModal && e.target == mClntModal) {
+        mClntModal.style.display = 'none';
+    }
+});
+
+// Helper: Get Status Badge HTML
+function getStatusBadge(total, advance) {
+    const balance = total - advance;
+    if (balance <= 0) {
+        return '<span class="status-badge status-paid">CANCELADO</span>';
+    } else if (advance > 0) {
+        return '<span class="status-badge status-advance">ADELANTO</span>';
+    } else {
+        return '<span class="status-badge status-pending">PENDIENTE</span>';
+    }
+}
+
+// Helper: Find expense row by linked client ID
+function findExpenseByLinkedId(clientId) {
+    if (!tableBodyExpenses || !clientId) return null;
+    const rows = tableBodyExpenses.querySelectorAll('tr');
+    for (const row of rows) {
+        const linkedIdInput = row.querySelector('.raw-linked-client-id');
+        if (linkedIdInput && linkedIdInput.value === clientId) {
+            return row;
+        }
+    }
+    return null;
+}
+
+// ==========================================
+// CRUD LOGIC FOR CLIENTS & SALES
+// ==========================================
+if(addFormClient) {
+    addFormClient.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        const id_venta = document.getElementById('c_id').value.trim(); // User manually enters Venta ID
+        const dateRaw = document.getElementById('c_date').value;
+        const name = document.getElementById('c_name').value;
+        const phone = document.getElementById('c_phone').value;
+        const data = document.getElementById('c_data').value;
+        const total = parseFloat(document.getElementById('c_total').value) || 0;
+        const advance = parseFloat(document.getElementById('c_advance').value) || 0;
+        const balance = total - advance;
+        
+        // --- SPLIT PAYMENT LOGIC ---
+        let paymentMethod = document.getElementById('c_payment_method').value;
+        const chkSplit = document.getElementById('chk_split_payment');
+        if (chkSplit && chkSplit.checked) {
+            const m1 = document.getElementById('split_method_1').value;
+            const a1 = document.getElementById('split_amount_1').value;
+            const m2 = document.getElementById('split_method_2').value;
+            const a2 = document.getElementById('split_amount_2').value;
+            if (m1 && m2) {
+                paymentMethod = `${m1}:${a1}|${m2}:${a2}`;
+            }
+        }
+        // ---------------------------
+
+        const vendedora = document.getElementById('sel_vendedora').value;
+
+        try {
+            let saleId = null;
+            if (isEditingClient && currentEditRowClient) {
+                saleId = currentEditRowClient.getAttribute('data-id');
+            }
+
+            // 1. Check/Insert Client
+            let cliente_id;
+            const { data: existingClients, error: clientFetchError } = await _supabase
+                .from('clientes')
+                .select('id')
+                .eq('nombre', name)
+                .limit(1);
+            
+            if (clientFetchError) throw clientFetchError;
+
+            if (existingClients.length > 0) {
+                cliente_id = existingClients[0].id;
+                await _supabase.from('clientes').update({ celular: phone }).eq('id', cliente_id);
+            } else {
+                const { data: newClient, error: clientInsertError } = await _supabase
+                    .from('clientes')
+                    .insert([{ nombre: name, celular: phone }])
+                    .select();
+                if (clientInsertError) throw clientInsertError;
+                cliente_id = newClient[0].id;
+            }
+
+            // 2. Consultation to Expense logic (DO THIS BEFORE SALE TO GET ID)
+            let egreso_id = isEditingClient ? originalEgresoId : null;
+            const consultationPart = data.split('|')[3];
+            const consultaName = consultationPart ? consultationPart.trim() : '';
+
+            const doctorChanged = originalConsultaName !== consultaName;
+            const isAmountChanged = isEditingClient && (initialAdvanceOnEdit !== advance || initialTotalOnEdit !== total);
+            const dateChanged = originalSaleDate !== dateRaw;
+
+            // REFINED LOGIC:
+            // - If it's a PAYMENT (Amount changed), anchor the consultation to the originalSaleDate.
+            // - If it's a CORRECTION (Amount NOT changed, but date changed), move it to dateRaw.
+            // - If it's a NEW sale, use dateRaw.
+            const targetConsultaDate = (isEditingClient && isAmountChanged) ? originalSaleDate : dateRaw;
+            
+            // Determine if we need to do any consultation logic (re-linking, cleanup, adding)
+            const shouldWorkConsultation = !isEditingClient || doctorChanged || (dateChanged && !isAmountChanged);
+
+            if (shouldWorkConsultation) {
+                // CLEANUP OLD CONSULTATION IF (Doctor Changed OR (Date Changed AND NO Amount Change))
+                if (isEditingClient && originalConsultaName && (doctorChanged || (dateChanged && !isAmountChanged))) {
+                    const oldBaseCat = `Consulta ${originalConsultaName}`;
+                    const { data: oldExp } = await _supabase
+                        .from('egresos')
+                        .select('id, categoria')
+                        .eq('fecha', originalSaleDate)
+                        .ilike('categoria', `${oldBaseCat}%`)
+                        .limit(1);
+                    
+                    if (oldExp && oldExp.length > 0) {
+                        const exp = oldExp[0];
+                        const parsed = parseDoctorCategory(exp.categoria);
+                        if (parsed && parsed.count > 1) {
+                            const newCount = parsed.count - 1;
+                            const unitPrice = (exp.monto || 0) / parsed.count;
+                            await _supabase.from('egresos').update({
+                                categoria: `${parsed.baseName} (${newCount})`,
+                                monto: unitPrice * newCount
+                            }).eq('id', exp.id);
+                        } else {
+                            await _supabase.from('egresos').delete().eq('id', exp.id);
+                        }
+                    }
+                }
+
+                // ADD NEW CONSULTATION
+                if (consultaName && consultaName !== '') {
+                    const baseCat = `Consulta ${consultaName}`;
+                    // Search for an existing consultation expense for this doctor on the target date
+                    const { data: existingExp } = await _supabase
+                        .from('egresos')
+                        .select('id, categoria')
+                        .eq('fecha', targetConsultaDate)
+                        .ilike('categoria', `${baseCat}%`)
+                        .limit(1);
+                    
+                    if (existingExp && existingExp.length > 0) {
+                        const exp = existingExp[0];
+                        const parsed = parseDoctorCategory(exp.categoria);
+                        const currentCount = parsed ? parsed.count : 1;
+                        const newCount = currentCount + 1;
+                        const unitPrice = (exp.monto || 0) / currentCount;
+                        await _supabase.from('egresos').update({
+                            categoria: `${baseCat} (${newCount})`,
+                            descripcion: `Consultas agrupadas para ${consultaName}`,
+                            monto: unitPrice * newCount
+                        }).eq('id', exp.id);
+                        egreso_id = exp.id;
+                    } else {
+                        // Create new
+                        const { data: newExpRecord, error: expError } = await _supabase
+                            .from('egresos')
+                            .insert([{
+                                codigo: getNextExpenseID(),
+                                fecha: targetConsultaDate,
+                                categoria: `${baseCat} (1)`,
+                                descripcion: `Consultas agrupadas para ${consultaName}`,
+                                monto: 0,
+                                metodo_pago: 'Efectivo'
+                            }]).select();
+                        if (expError) throw expError;
+                        if (newExpRecord && newExpRecord.length > 0) {
+                            egreso_id = newExpRecord[0].id;
+                        }
+                    }
+                } else {
+                    // Doctor was removed
+                    egreso_id = null;
+                }
+            }
+
+            // 3. Luna Auto-Generation logic (DO THIS BEFORE SALE TO GET ID)
+            let luna_id = null;
+            const lunaName = data.split('|')[0];
+            const lunaMeasure = data.split('|')[1];
+            if (lunaName && lunaName.trim() !== '') {
+                const { data: existingLuna } = await _supabase.from('lunas').select('id').eq('codigo', id_venta).limit(1);
+                const lunaEntry = {
+                    codigo: id_venta,
+                    nombre: lunaName,
+                    medida: lunaMeasure,
+                    fecha: dateRaw
+                };
+                if (existingLuna && existingLuna.length > 0) {
+                    await _supabase.from('lunas').update(lunaEntry).eq('id', existingLuna[0].id);
+                    luna_id = existingLuna[0].id;
+                } else {
+                    const { data: newLuna, error: lError } = await _supabase.from('lunas').insert([lunaEntry]).select();
+                    if (!lError && newLuna) luna_id = newLuna[0].id;
+                }
+            }
+
+            // 4. Insert/Update Sale
+            // Collect ALL Montura IDs from the tags
+            const monturaIdsArr = selectedMonturas.map(m => m.id);
+            const currentMonturaIds = monturaIdsArr.join(',');
+
+            const saleData = {
+                codigo_venta: id_venta,
+                cliente_id: cliente_id,
+                montura_id: monturaIdsArr.length > 0 ? monturaIdsArr[0] : null, // Primary ID
+                montura_ids: currentMonturaIds, // ALL IDs
+                luna_id: luna_id,
+                egreso_id: egreso_id,
+                datos_compra: data,
+                monto_total: total,
+                adelanto: advance,
+                saldo: balance,
+                vendedora: vendedora || null,
+                fecha: dateRaw,
+                metodo_pago: paymentMethod
+            };
+
+            if (isEditingClient && saleId) {
+                const { error: updateError } = await _supabase.from('ventas').update(saleData).eq('id', saleId);
+                if (updateError) throw updateError;
+
+                // Reconcile ventas_pagos with new advance value
+                // Sum all existing payments for this sale
+                const { data: existingPayments, error: epErr } = await _supabase
+                    .from('ventas_pagos')
+                    .select('id, monto')
+                    .eq('venta_id', saleId)
+                    .order('id', { ascending: true });
+
+                if (epErr) {
+                    console.error('Error fetching existing payments for reconciliation:', epErr);
+                } else {
+                    const totalAlreadyPaid = existingPayments ? existingPayments.reduce((s, p) => s + p.monto, 0) : 0;
+                    const paymentDiff = Math.round((advance - totalAlreadyPaid) * 100) / 100; // Round to avoid float issues
+
+                    if (paymentDiff > 0.009) {
+                        // New money added — record as new payment today
+                        const { error: paymentError } = await _supabase.from('ventas_pagos').insert([{
+                            venta_id: saleId,
+                            monto: paymentDiff,
+                            fecha: getLocalDateString(),
+                            metodo_pago: paymentMethod
+                        }]);
+                        if (paymentError) console.error('Error recording payment history:', paymentError);
+                    } else if (paymentDiff < -0.009) {
+                        // Total was reduced — trim from the most recent payment record
+                        let amountToRemove = Math.abs(paymentDiff);
+                        const payments = existingPayments ? [...existingPayments].reverse() : [];
+                        for (const p of payments) {
+                            if (amountToRemove <= 0.009) break;
+                            if (p.monto <= amountToRemove) {
+                                await _supabase.from('ventas_pagos').delete().eq('id', p.id);
+                                amountToRemove -= p.monto;
+                            } else {
+                                await _supabase.from('ventas_pagos').update({ monto: parseFloat((p.monto - amountToRemove).toFixed(2)) }).eq('id', p.id);
+                                amountToRemove = 0;
+                            }
+                        }
+                    }
+                    // If paymentDiff ≈ 0, nothing to do
+                }
+            } else {
+                const { data: newSale, error: insertError } = await _supabase.from('ventas').insert([saleData]).select();
+                if (insertError) throw insertError;
+                saleId = newSale[0].id;
+
+                // Record initial payment in history
+                if (advance > 0) {
+                    const { error: paymentError } = await _supabase.from('ventas_pagos').insert([{
+                        venta_id: saleId,
+                        monto: advance,
+                        fecha: dateRaw, // Original sale date
+                        metodo_pago: paymentMethod
+                    }]);
+                    if (paymentError) console.error('Error recording initial payment history:', paymentError);
+                }
+            }
+
+            // 5. Stock Management
+            if (isEditingClient) {
+                // Restore stock for OLD monturas list
+                if (originalMonturaIds) {
+                    const oldIds = originalMonturaIds.split(',').filter(id => id);
+                    for (const oid of oldIds) {
+                        const { data: oldM } = await _supabase.from('monturas').select('stock_disponible').eq('id', oid).single();
+                        if (oldM) {
+                            await _supabase.from('monturas').update({ stock_disponible: oldM.stock_disponible + 1 }).eq('id', oid);
+                        }
+                    }
+                } else if (originalMonturaId) {
+                    // Fallback for legacy records
+                    const { data: oldM } = await _supabase.from('monturas').select('stock_disponible').eq('id', originalMonturaId).single();
+                    if (oldM) {
+                        await _supabase.from('monturas').update({ stock_disponible: oldM.stock_disponible + 1 }).eq('id', originalMonturaId);
+                    }
+                }
+
+                // Deduct stock for NEW monturas list
+                for (const nid of monturaIdsArr) {
+                    const { data: newM } = await _supabase.from('monturas').select('stock_disponible').eq('id', nid).single();
+                    if (newM) {
+                        await _supabase.from('monturas').update({ stock_disponible: newM.stock_disponible - 1 }).eq('id', nid);
+                    }
+                }
+            } else {
+                // New sale: deduct from all current frames
+                for (const nid of monturaIdsArr) {
+                    const { data: newM } = await _supabase.from('monturas').select('stock_disponible').eq('id', nid).single();
+                    if (newM) {
+                        await _supabase.from('monturas').update({ stock_disponible: newM.stock_disponible - 1 }).eq('id', nid);
+                    }
+                }
+            }
+
+            isEditingClient = false;
+            currentEditRowClient = null;
+            originalMonturaId = null;
+            originalMonturaIds = null;
+            originalMonturaName = null;
+            originalConsultaName = null;
+            originalSaleDate = null;
+            originalEgresoId = null;
+            selectedMonturas = []; // CLEAR TAGS
+
+            document.querySelector('#addClientModal h2').innerText = 'Agregar Nuevo Cliente';
+            fetchClients();
+            fetchMonturas();
+            fetchExpenses();
+            fetchLunas();
+            addFormClient.reset();
+            modalClient.style.display = 'none';
+
+        } catch (error) {
+            console.error('Error saving client/sale:', error);
+            await showCustomAlert('Error al guardar venta: ' + error.message, 'ERROR DE GUARDADO');
+        }
+    });
+}
+
+// Fetch Clients & Sales
+async function fetchClients() {
+    try {
+        const { data, error } = await _supabase
+            .from('ventas')
+            .select(`
+                *,
+                clientes (nombre, celular),
+                ventas_pagos (id)
+            `)
+            .order('codigo_venta', { ascending: true });
+
+        if (error) throw error;
+
+        if (tableBodyClients) {
+            tableBodyClients.innerHTML = '';
+            data.forEach(v => {
+                const dateParts = v.fecha.split('-');
+                const dateDisplay = `${dateParts[2]}/${dateParts[1]}/${dateParts[0]}`;
+                const newRow = document.createElement('tr');
+                newRow.setAttribute('data-id', v.id);
+                newRow.innerHTML = `
+                    <td>${v.codigo_venta}</td>
+                    <td>${v.clientes?.nombre || 'N/A'}</td>
+                    <td class="compact-cell">${formatPurchaseDataForDisplay(v.datos_compra)}</td>
+                    <td>${v.clientes?.celular || ''}</td>
+                    <td>${dateDisplay}</td>
+                    <td>${formatCurrency(v.monto_total.toString())}</td>
+                    <td>${formatCurrency(v.adelanto.toString())}</td>
+                    <td>${formatCurrency(v.saldo.toString())}</td>
+                    <td>${getStatusBadge(v.monto_total, v.adelanto)}</td>
+                    <td>${formatPaymentMethodBadge(v.metodo_pago)}</td>
+                    <td class="actions-cell">
+                        <div class="actions-wrapper">
+                            ${(v.saldo > 0 || (v.ventas_pagos && v.ventas_pagos.length > 1)) ? `<button class="icon-btn history-btn" title="Historial de Pagos" onclick="showPaymentHistory('${v.id}')"><i class='bx bx-history'></i></button>` : ''}
+                            <button class="icon-btn edit-btn" title="Editar" onclick="editSale('${v.id}')"><i class='bx bxs-edit-alt'></i></button>
+                            <button class="icon-btn delete-btn" title="Eliminar" onclick="deleteSale('${v.id}', '${v.codigo_venta}', '${v.clientes?.nombre}')"><i class='bx bxs-trash'></i></button>
+                        </div>
+                        <!-- Hidden data for summary modals -->
+                        <input type="hidden" class="raw-date" value="${v.fecha}">
+                        <input type="hidden" class="raw-data" value="${v.datos_compra}">
+                        <input type="hidden" class="raw-advance" value="${v.adelanto}">
+                        <input type="hidden" class="raw-total" value="${v.monto_total}">
+                        <input type="hidden" class="raw-payment-method" value="${v.metodo_pago}">
+                    </td>
+                `;
+                tableBodyClients.appendChild(newRow);
+            });
+        }
+    } catch (error) {
+        console.error('Error fetching clients:', error);
+    }
+}
+
+// Payment History Modal Logic
+const modalHistory = document.getElementById('paymentHistoryModal');
+const closeBtnHistory = document.querySelector('.history-close');
+
+if (closeBtnHistory) {
+    closeBtnHistory.addEventListener('click', () => {
+        modalHistory.style.display = 'none';
+    });
+}
+
+window.showPaymentHistory = async function(ventaId) {
+    try {
+        // Fetch Sale Info
+        const { data: sale, error: sError } = await _supabase
+            .from('ventas')
+            .select('*, clientes(nombre)')
+            .eq('id', ventaId)
+            .single();
+        if (sError) throw sError;
+
+        // Fetch Payments
+        const { data: payments, error: pError } = await _supabase
+            .from('ventas_pagos')
+            .select('*')
+            .eq('venta_id', ventaId)
+            .order('fecha', { ascending: true });
+        if (pError) throw pError;
+
+        document.getElementById('historyClientName').innerText = `${sale.clientes.nombre} (Venta #${sale.codigo_venta})`;
+        const tbody = document.querySelector('#paymentHistoryTable tbody');
+        tbody.innerHTML = '';
+        
+        let totalPaid = 0;
+        payments.forEach(p => {
+            totalPaid += p.monto;
+            const dateParts = p.fecha.split('-');
+            const dateDisplay = `${dateParts[2]}/${dateParts[1]}/${dateParts[0]}`;
+            
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${dateDisplay}</td>
+                <td>${formatCurrency(p.monto.toString())}</td>
+                <td>${formatPaymentMethodBadge(p.metodo_pago)}</td>
+                <td>${p.es_adelanto ? 'Adelanto Inicial' : 'Abono / Saldo'}</td>
+            `;
+            tbody.appendChild(tr);
+        });
+
+        document.getElementById('histTotalSale').innerText = formatCurrency(sale.monto_total.toString());
+        document.getElementById('histTotalPaid').innerText = formatCurrency(totalPaid.toString());
+        document.getElementById('histBalance').innerText = formatCurrency(sale.saldo.toString());
+
+        modalHistory.style.display = 'block';
+    } catch (error) {
+        console.error('Error fetching history:', error);
+        await showCustomAlert('Error al cargar historial: ' + error.message, 'ERROR');
+    }
+};
+
+// Global delete for sales
+window.deleteSale = async function(id) {
+    if (await showCustomConfirm('¿Eliminar esta venta?', { title: 'ELIMINAR VENTA', confirmText: 'Eliminar', isDanger: true })) {
+        try {
+            // 1. Get the IDs of the linked Luna, Egreso, and Montura
+            const { data: sale } = await _supabase.from('ventas').select('luna_id, egreso_id, montura_id, montura_ids').eq('id', id).single();
+            
+            // 2. Restore Montura Stock if it exists
+            // 2. Restore Montura Stock if it exists
+            if (sale) {
+                const idsToRestore = sale.montura_ids ? sale.montura_ids.split(',') : (sale.montura_id ? [sale.montura_id] : []);
+                for (const mid of idsToRestore) {
+                    if (mid) {
+                        const { data: montura } = await _supabase.from('monturas').select('stock_disponible').eq('id', mid).single();
+                        if (montura) {
+                            await _supabase.from('monturas').update({
+                                stock_disponible: montura.stock_disponible + 1
+                            }).eq('id', mid);
+                        }
+                    }
+                }
+            }
+
+            // 3. Delete children if they exist
+            if (sale) {
+                if (sale.luna_id) await _supabase.from('lunas').delete().eq('id', sale.luna_id);
+                if (sale.egreso_id) await _supabase.from('egresos').delete().eq('id', sale.egreso_id);
+            }
+
+            // 4. Delete the sale itself
+            const { error } = await _supabase.from('ventas').delete().eq('id', id);
+            if (error) throw error;
+            
+            fetchClients();
+            fetchMonturas();
+            fetchExpenses();
+            fetchLunas();
+            updateFinancialDashboards();
+        } catch (error) {
+            console.error('Error deleting sale:', error);
+            await showCustomAlert('Error al eliminar venta');
+        }
+    }
+}
+
+// Edit Sale Helper
+window.editSale = async function(id) {
+    try {
+        const { data: v, error } = await _supabase
+            .from('ventas')
+            .select(`
+                *,
+                clientes (nombre, celular)
+            `)
+            .eq('id', id)
+            .single();
+        
+        if (error) throw error;
+
+        // Reset and show modal
+        isEditingClient = true;
+        currentEditRowClient = document.querySelector(`tr:has(button[onclick*="${id}"])`); 
+        // Note: setting row might be tricky without a data-id, but we'll set it in fetchClients
+        
+        document.getElementById('c_id').value = v.codigo_venta;
+        document.getElementById('c_name').value = v.clientes?.nombre || '';
+        document.getElementById('c_phone').value = v.clientes?.celular || '';
+        document.getElementById('c_date').value = v.fecha;
+        originalSaleDate = v.fecha; // STORE ORIGINAL
+        originalEgresoId = v.egreso_id; // STORE ORIGINAL LINK
+        document.getElementById('c_total').value = v.monto_total;
+        initialTotalOnEdit = parseFloat(v.monto_total) || 0; // STORE INITIAL
+        document.getElementById('c_advance').value = v.adelanto;
+        initialAdvanceOnEdit = parseFloat(v.adelanto) || 0; // STORE INITIAL
+        document.getElementById('c_payment_method').value = v.metodo_pago;
+        document.getElementById('sel_vendedora').value = v.vendedora;
+        originalMonturaId = v.montura_id; 
+        originalMonturaIds = v.montura_ids; // Capture original IDs list
+        
+        // Deconstruct purchase data
+        const parts = v.datos_compra.split('|');
+        if (parts.length >= 1) { // MORE ROBUST
+            document.getElementById('c_luna_name').value = parts[0] || '';
+            document.getElementById('c_luna_measure').value = parts[1] || '';
+            
+            document.getElementById('sel_consulta').value = parts[3] || '';
+            originalConsultaName = parts[3] || ''; // STORE ORIGINAL
+            document.getElementById('c_others').value = parts[4] || '';
+
+            // Reconstruct monturas tags
+            selectedMonturas = [];
+            if (v.montura_ids) {
+                const ids = v.montura_ids.split(',');
+                ids.forEach(mid => {
+                    const match = monturasList.find(m => m.id == mid);
+                    if (match) selectedMonturas.push(match);
+                });
+            } else if (v.montura_id) {
+                const match = monturasList.find(m => m.id == v.montura_id);
+                if (match) selectedMonturas.push(match);
+            }
+            renderMonturaTags(); // This triggers sync, will now have correct doctor
+        }
+        
+        // FINAL FORCED SYNC
+        updatePurchaseDataString();
+
+        document.querySelector('#addClientModal h2').innerText = 'Editar Venta / Cliente';
+        modalClient.style.display = 'block';
+        calculateBalance();
+
+    } catch (error) {
+        console.error('Error fetching sale for edit:', error);
+    }
+}
+// End of Sales Logic
+
+// Delete & Edit Logic for Clients
+if(tableBodyClients) {
+    tableBodyClients.addEventListener('click', async (e) => {
+        // Delete
+        if(e.target.closest('.delete-btn')) {
+            if(await showCustomConfirm('¿Estás seguro de eliminar este cliente?', { title: 'ELIMINAR CLIENTE', confirmText: 'Eliminar', isDanger: true })) {
+                const row = e.target.closest('tr');
+                const clientId = row.getElementsByTagName('td')[0].innerText;
+                
+                // Remove linked expense if any
+                const linkedExpenseRow = findExpenseByLinkedId(clientId);
+                if (linkedExpenseRow) {
+                    linkedExpenseRow.remove();
+                }
+
+                row.remove();
+            }
+        }
+        
+        // Edit
+        if(e.target.closest('.edit-btn')) {
+            const row = e.target.closest('tr');
+            const cells = row.getElementsByTagName('td');
+            
+            // Populate Form
+            document.getElementById('c_id').value = cells[0].innerText;
+            document.getElementById('c_name').value = cells[1].innerText;
+            
+            // Get raw data from hidden field (not from the formatted cell)
+            const rawDataField = row.querySelector('.raw-data');
+            const rawDataValue = rawDataField ? rawDataField.value : cells[2].innerText;
+            document.getElementById('c_data').value = rawDataValue;
+            
+            document.getElementById('c_phone').value = cells[3].innerText;
+            
+            // Retrieve hidden values if available, otherwise parse
+            const rawDate = row.querySelector('.raw-date') ? row.querySelector('.raw-date').value : '';
+            const rawTotal = row.querySelector('.raw-total') ? row.querySelector('.raw-total').value : '';
+            const rawAdvance = row.querySelector('.raw-advance') ? row.querySelector('.raw-advance').value : '';
+            
+            // If hidden inputs exist (newly added rows), use them. 
+            // For static rows (prototype), we might need parsing. 
+            // Since I added static rows with same structure but maybe no hidden inputs initially? 
+            // Let's assume user starts adding new data or I update static rows.
+            
+            if(rawDate) {
+                document.getElementById('c_date').value = rawDate;
+                document.getElementById('c_total').value = rawTotal;
+                document.getElementById('c_advance').value = rawAdvance;
+            } else {
+                // Fallback parsing for static rows (if any)
+                // For now, let's assume we use the new structure.
+                // If I modify index.html static rows, I should add hidden inputs there too OR parse currency.
+                
+                // Let's parse currency for now as fallback
+                const totalText = cells[5].innerText.replace('S/. ', '').replace(',', ''); 
+                const advanceText = cells[6].innerText.replace('S/. ', '').replace(',', '');
+                const totalVal = parseFloat(totalText);
+                const advanceVal = parseFloat(advanceText);
+                
+                document.getElementById('c_total').value = totalVal;
+                document.getElementById('c_advance').value = advanceVal;
+                
+                // Date parsing (dd/mm/yyyy -> yyyy-mm-dd)
+                const dateParts = cells[4].innerText.split('/');
+                if(dateParts.length === 3) {
+                     document.getElementById('c_date').value = `${dateParts[2]}-${dateParts[1]}-${dateParts[0]}`;
+                }
+            }
+            
+            calculateBalance(); // Update readonly field
+            
+            // ==========================================
+            // Extract original montura from hidden field or "Datos de Compra"
+            // ==========================================
+            originalMonturaName = null; // Reset
+            
+            // Try to get from hidden field first (for newly created rows)
+            const rawMontura = row.querySelector('.raw-montura') ? row.querySelector('.raw-montura').value : '';
+            
+            if (rawMontura && rawMontura !== '') {
+                originalMonturaName = rawMontura;
+            } else {
+                // Fallback: Parse from "Datos de Compra" column (for old/static rows)
+                 const datosCompra = cells[2].innerText;
+                
+                if (datosCompra && datosCompra !== 'Consulta') {
+                    // Try new format first, then fallback
+                    let parts = [];
+                    if (datosCompra.includes('|')) {
+                        parts = datosCompra.split('|').map(p => p.trim());
+                        originalMonturaName = parts[2] || null;
+                    } else {
+                        parts = datosCompra.split(' , ').map(p => p.trim());
+                        // Check if any part matches a montura name from the monturas list
+                        for (let i = parts.length - 1; i >= 0; i--) {
+                            if (monturasList.includes(parts[i])) {
+                                originalMonturaName = parts[i];
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+            // ==========================================
+            
+            // Load payment method
+            const rawPaymentMethod = row.querySelector('.raw-payment-method') ? row.querySelector('.raw-payment-method').value : '';
+            if(rawPaymentMethod) {
+                // Check if it's a split payment
+                const isSplit = rawPaymentMethod.includes('|');
+                const chkSplitPayment = document.getElementById('chk_split_payment');
+                const splitPaymentContainer = document.getElementById('split_payment_container');
+                const singlePaymentContainer = document.getElementById('single_payment_container');
+
+                if (isSplit) {
+                    if (chkSplitPayment) chkSplitPayment.checked = true;
+                    if (splitPaymentContainer) splitPaymentContainer.style.display = 'block';
+                    if (singlePaymentContainer) singlePaymentContainer.style.display = 'none';
+                    
+                    const parts = rawPaymentMethod.split('|');
+                    if (parts[0]) {
+                        const [m1, a1] = parts[0].split(':');
+                        document.getElementById('split_method_1').value = m1;
+                        document.getElementById('split_amount_1').value = parseFloat(a1).toFixed(2);
+                    }
+                    if (parts[1]) {
+                        const [m2, a2] = parts[1].split(':');
+                        document.getElementById('split_method_2').value = m2;
+                        document.getElementById('split_amount_2').value = parseFloat(a2).toFixed(2);
+                    }
+                } else {
+                    if (chkSplitPayment) chkSplitPayment.checked = false;
+                    if (splitPaymentContainer) splitPaymentContainer.style.display = 'none';
+                    if (singlePaymentContainer) singlePaymentContainer.style.display = 'block';
+                    document.getElementById('c_payment_method').value = rawPaymentMethod;
+                }
+            }
+            
+            // ==========================================
+            // Deconstruct Purchase Data to fill form fields
+            // ==========================================
+            if (rawDataValue) {
+                const parts = rawDataValue.split('|');
+                if (parts.length >= 5) {
+                    if (cLunaName) cLunaName.value = parts[0] || '';
+                    if (cLunaMeasure) cLunaMeasure.value = parts[1] || '';
+                    if (selMontura) selMontura.value = parts[2] || '';
+                    if (selConsulta) selConsulta.value = parts[3] || '';
+                    if (cOthers) cOthers.value = parts[4] || '';
+                }
+            }
+            // ==========================================
+            
+            // Set Edit Mode
+            isEditingClient = true;
+            currentEditRowClient = row;
+            document.querySelector('#addClientModal h2').innerText = 'Editar Cliente';
+            modalClient.style.display = 'block';
+        }
+    });
+}
+
+// Search Logic for Clients
+const searchClientInput = document.getElementById('searchClientInput');
+if(searchClientInput && tableBodyClients) {
+    searchClientInput.addEventListener('keyup', function() {
+        const filter = this.value.toLowerCase();
+        const rows = tableBodyClients.getElementsByTagName('tr');
+        
+        for (let i = 0; i < rows.length; i++) {
+            const cells = rows[i].getElementsByTagName('td');
+            let match = false;
+             // Check ID (0), Name (1), Purchase Data (2), Date (4), Status (5)
+            if (cells[0] && cells[0].innerText.toLowerCase().indexOf(filter) > -1) match = true;
+            if (cells[1] && cells[1].innerText.toLowerCase().indexOf(filter) > -1) match = true;
+            if (cells[2] && cells[2].innerText.toLowerCase().indexOf(filter) > -1) match = true;
+            if (cells[4] && cells[4].innerText.toLowerCase().indexOf(filter) > -1) match = true;
+            if (cells[8] && cells[8].innerText.toLowerCase().indexOf(filter) > -1) match = true;
+            
+            if (match) {
+                rows[i].style.display = "";
+            } else {
+                rows[i].style.display = "none";
+            }
+        }
+    });
+}
+
+// ==========================================
+// DASHBOARD NAVIGATION
+// ==========================================
+
+const modalExport = document.getElementById('exportModal');
+const btnOpenExport = document.getElementById('btnOpenExportModal');
+const closeBtnExport = document.querySelector('.export-close');
+const btnGeneratePDF = document.getElementById('btnGeneratePDF');
+
+// Open Modal
+if(btnOpenExport) {
+    btnOpenExport.addEventListener('click', () => {
+        // Set default dates (First day of month to Today)
+        const today = new Date();
+        const firstDay = new Date(today.getFullYear(), today.getMonth(), 1);
+        const todayStr = getLocalDateString(today);
+        const firstDayStr = getLocalDateString(firstDay);
+        
+        document.getElementById('exportStartDate').value = firstDayStr;
+        document.getElementById('exportEndDate').value = todayStr;
+        
+        modalExport.style.display = 'block';
+    });
+}
+
+// Close Modal
+if(closeBtnExport) {
+    closeBtnExport.addEventListener('click', () => {
+        modalExport.style.display = 'none';
+    });
+}
+
+// Close outside click
+window.addEventListener('click', (e) => {
+    if (e.target == modalExport) {
+        modalExport.style.display = 'none';
+    }
+});
+
+// Generate PDF
+if(btnGeneratePDF) {
+    btnGeneratePDF.addEventListener('click', async () => {
+        const startDateVal = document.getElementById('exportStartDate').value;
+        const endDateVal = document.getElementById('exportEndDate').value;
+        
+        if(!startDateVal || !endDateVal) {
+            await showCustomAlert('Por favor selecciona ambas fechas.', 'RANGO INVÁLIDO');
+            return;
+        }
+
+        const startDate = new Date(startDateVal);
+        const endDate = new Date(endDateVal);
+        // Normalize time to compare only dates
+        startDate.setHours(0,0,0,0);
+        endDate.setHours(23,59,59,999);
+
+        // Access jsPDF
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF('l'); // Landscape orientation to fit all columns
+        
+        // Header
+        doc.setFontSize(18);
+        doc.text('Reporte de Clientes', 14, 20);
+        
+        doc.setFontSize(11);
+        doc.text(`Desde: ${startDateVal}  Hasta: ${endDateVal}`, 14, 28);
+        doc.text(`Generado: ${new Date().toLocaleString()}`, 14, 34);
+
+        // Collect Data from DB instead of DOM for accuracy
+        let rowsData = [];
+        let totalIncome = 0;
+
+        try {
+            const { data: reportPayments, error: rError } = await _supabase
+                .from('ventas_pagos')
+                .select(`
+                    *,
+                    ventas (
+                        codigo_venta,
+                        datos_compra,
+                        monto_total,
+                        adelanto,
+                        saldo,
+                        clientes (nombre, celular)
+                    )
+                `)
+                .gte('fecha', startDateVal)
+                .lte('fecha', endDateVal)
+                .order('fecha', { ascending: true });
+
+            if (rError) throw rError;
+
+            if (reportPayments && reportPayments.length > 0) {
+                reportPayments.forEach(p => {
+                    const v = p.ventas;
+                    if (!v) return;
+
+                    const dateParts = p.fecha.split('-');
+                    const dateDisplay = `${dateParts[2]}/${dateParts[1]}/${dateParts[0]}`;
+                    
+                    const amount = p.monto;
+                    totalIncome += amount;
+
+                    rowsData.push([
+                        v.codigo_venta,
+                        v.clientes?.nombre || 'N/A',
+                        formatPurchaseDataForDisplay(v.datos_compra).replace(/<[^>]*>/g, '').trim(), // Strip HTML if any
+                        v.clientes?.celular || '',
+                        dateDisplay,
+                        formatCurrency(v.monto_total.toString()),
+                        formatCurrency(amount.toString()), // This payment
+                        formatCurrency(v.saldo.toString()),
+                        getStatusBadge(v.monto_total, v.adelanto).replace(/<[^>]*>/g, ''), // Strip HTML
+                        p.metodo_pago
+                    ]);
+                });
+            }
+        } catch (dbErr) {
+            console.error('Error fetching report data:', dbErr);
+            await showCustomAlert('Error al generar reporte: ' + dbErr.message, 'ERROR');
+            return;
+        }
+
+        if(rowsData.length === 0) {
+            await showCustomAlert('No se encontraron registros en el rango de fechas seleccionado.', 'REPORTE VACÍO');
+            return;
+        }
+
+        // Generate Table
+        doc.autoTable({
+            startY: 40,
+            head: [['ID', 'Nombre', 'Detalle', 'Celular', 'Fecha', 'Total', 'A Cuenta', 'Saldo', 'Estado', 'Modalidad']],
+            body: rowsData,
+            theme: 'grid',
+            headStyles: { fillColor: [41, 128, 185] },
+            styles: { fontSize: 7, cellPadding: 2 }, // Smaller font to fit 10 cols
+            columnStyles: {
+                 2: { cellWidth: 35 }, // Detalle
+                 1: { cellWidth: 30 }, // Nombre
+            }
+        });
+
+        // Add Footer with Totals
+        const finalY = doc.lastAutoTable.finalY || 40;
+        doc.setFontSize(10);
+        doc.text(`Total Valor Transacciones: S/. ${totalIncome.toFixed(2)}`, 14, finalY + 10);
+
+        // Save
+        doc.save(`Reporte_Clientes_${startDateVal}_${endDateVal}.pdf`);
+        
+        modalExport.style.display = 'none';
+    });
+}
+
+// ==========================================
+// Expenses (Egresos) Logic
+// ==========================================
+const modalExpense = document.getElementById('addExpenseModal');
+const btnAddExpense = document.getElementById('btnAddExpense');
+const closeBtnExpense = document.querySelector('.expense-close');
+const addFormExpense = document.getElementById('addExpenseForm');
+const tableBodyExpenses = document.querySelector('#expensesTable tbody');
+const searchExpenseInput = document.getElementById('searchExpenseInput');
+let isEditingExpense = false;
+let currentEditRowExpense = null;
+
+// Helper to generate next Expense ID (E-001, E-002, etc.)
+function getNextExpenseID() {
+    if (!tableBodyExpenses) return "E-001";
+    const rows = tableBodyExpenses.querySelectorAll('tr');
+    let maxNum = 0;
+    
+    rows.forEach(row => {
+        const idText = row.getElementsByTagName('td')[0].innerText;
+        if (idText.startsWith('E-')) {
+            const num = parseInt(idText.split('-')[1]);
+            if (!isNaN(num) && num > maxNum) maxNum = num;
+        }
+    });
+    
+    const nextNum = maxNum + 1;
+    return `E-${nextNum.toString().padStart(3, '0')}`;
+}
+
+// Open Modal Expense
+if(btnAddExpense) {
+    btnAddExpense.addEventListener('click', () => {
+        isEditingExpense = false;
+        currentEditRowExpense = null;
+        addFormExpense.reset();
+        document.getElementById('expenseModalTitle').innerText = 'Agregar Nuevo Egreso';
+        
+        // Auto-set ID and date
+        document.getElementById('e_id').value = getNextExpenseID();
+        document.getElementById('e_date').value = getLocalDateString();
+        
+        modalExpense.style.display = 'block';
+        
+        // Reset description requirement
+        const descInput = document.getElementById('e_description');
+        if(descInput) {
+            descInput.required = false;
+            descInput.placeholder = '';
+        }
+    });
+}
+
+// category change listener
+const eCategory = document.getElementById('e_category');
+const eDescription = document.getElementById('e_description');
+if(eCategory && eDescription) {
+    eCategory.addEventListener('change', () => {
+        // Reset amount label in case it was changed by editExpense (unit price mode)
+        const amountLabel = document.querySelector('label[for="e_amount"]') || document.querySelector('#addExpenseForm .form-group:last-child label');
+        if (amountLabel) amountLabel.innerText = "Monto";
+
+        if(eCategory.value === 'Otros') {
+            eDescription.required = true;
+            eDescription.placeholder = 'Por favor especifique...';
+        } else {
+            eDescription.required = false;
+            eDescription.placeholder = '';
+        }
+    });
+}
+
+// Close Modal Expense
+if(closeBtnExpense) {
+    closeBtnExpense.addEventListener('click', () => {
+        modalExpense.style.display = 'none';
+    });
+}
+
+// Close outside click
+window.addEventListener('click', (e) => {
+    if (e.target == modalExpense) {
+        modalExpense.style.display = 'none';
+    }
+});
+
+// Helper to extract base name and count from "Consulta Doctor(X)"
+function parseDoctorCategory(categoryText) {
+    const match = categoryText.match(/^(Consulta [^(]+)(?:\((\d+)\))?$/);
+    if (match) {
+        return {
+            baseName: match[1].trim(),
+            count: match[2] ? parseInt(match[2]) : 1
+        };
+    }
+    return null;
+}
+
+// Add/Edit Expense
+if(addFormExpense) {
+    addFormExpense.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        const id_egreso = document.getElementById('e_id').value;
+        const dateRaw = document.getElementById('e_date').value;
+        const category = document.getElementById('e_category').value;
+        const method = document.getElementById('e_payment_method').value;
+        const description = document.getElementById('e_description').value;
+        let amount = parseFloat(document.getElementById('e_amount').value) || 0;
+
+        let finalCategory = category;
+
+        // --- AUTOMATIC MULTIPLICATION LOGIC ---
+        if (isEditingExpense && currentEditRowExpense) {
+            const rawCatInput = currentEditRowExpense.querySelector('.raw-category');
+            const rawCategory = rawCatInput ? rawCatInput.value : '';
+            const parsed = parseDoctorCategory(rawCategory);
+            
+            // If it's a grouped consultation and it matches the current category selection
+            if (parsed && parsed.baseName === category) {
+                finalCategory = rawCategory; // Preserve "Consulta Pool (5)"
+                amount = amount * parsed.count;
+            }
+        }
+        // ---------------------------------------
+
+        try {
+            if (isEditingExpense && currentEditRowExpense) {
+                const id = currentEditRowExpense.getAttribute('data-id');
+                const { error } = await _supabase
+                    .from('egresos')
+                    .update({
+                        codigo: id_egreso,
+                        fecha: dateRaw,
+                        categoria: finalCategory,
+                        descripcion: description,
+                        monto: amount,
+                        metodo_pago: method
+                    })
+                    .eq('id', id);
+                if (error) throw error;
+            } else {
+                const { error } = await _supabase
+                    .from('egresos')
+                    .insert([{
+                        codigo: id_egreso,
+                        fecha: dateRaw,
+                        categoria: finalCategory,
+                        descripcion: description,
+                        monto: amount,
+                        metodo_pago: method
+                    }]);
+                if (error) throw error;
+            }
+            
+            isEditingExpense = false;
+            currentEditRowExpense = null;
+            document.getElementById('expenseModalTitle').innerText = 'Agregar Nuevo Egreso';
+            fetchExpenses();
+            modalExpense.style.display = 'none';
+            addFormExpense.reset();
+            updateFinancialDashboards();
+        } catch (error) {
+            console.error('Error saving expense:', error);
+            await showCustomAlert('Error al guardar egreso', 'ERROR DE GUARDADO');
+        }
+    });
+}
+
+// Fetch Expenses
+async function fetchExpenses() {
+    try {
+        const { data, error } = await _supabase
+            .from('egresos')
+            .select('*')
+            .order('codigo', { ascending: true });
+
+        if (error) throw error;
+
+        if (tableBodyExpenses) {
+            tableBodyExpenses.innerHTML = '';
+            data.forEach(eg => {
+                const dateParts = eg.fecha.split('-');
+                const dateDisplay = `${dateParts[2]}/${dateParts[1]}/${dateParts[0]}`;
+                const newRow = document.createElement('tr');
+                const parsed = parseDoctorCategory(eg.categoria);
+                const count = parsed ? parsed.count : 0;
+                const unitPrice = (count > 0) ? (eg.monto / count) : eg.monto;
+
+                newRow.setAttribute('data-id', eg.id);
+                newRow.setAttribute('data-count', count);
+                newRow.setAttribute('data-unit-price', unitPrice);
+
+                const amountDisplay = (eg.metodo_pago === 'Yape') ? `${formatCurrency(eg.monto.toString())} (Yape)` : formatCurrency(eg.monto.toString());
+
+                newRow.innerHTML = `
+                    <td>${eg.codigo}</td>
+                    <td>${dateDisplay}</td>
+                    <td>${eg.categoria}</td>
+                    <td>${eg.descripcion}</td>
+                    <td>${amountDisplay}</td>
+                    <td class="actions-cell">
+                        <div class="actions-wrapper">
+                            <button class="icon-btn edit-btn" onclick="editExpense('${eg.id}')"><i class='bx bxs-edit-alt'></i></button>
+                            <button class="icon-btn delete-btn" onclick="deleteExpense('${eg.id}')"><i class='bx bxs-trash'></i></button>
+                        </div>
+                        <!-- Hidden data for summary modals -->
+                        <input type="hidden" class="raw-date" value="${eg.fecha}">
+                        <input type="hidden" class="raw-amount" value="${eg.monto}">
+                        <input type="hidden" class="raw-category" value="${eg.categoria}">
+                        <input type="hidden" class="raw-method" value="${eg.metodo_pago || 'Efectivo'}">
+                    </td>
+                `;
+                tableBodyExpenses.appendChild(newRow);
+            });
+            updateFinancialDashboards();
+        }
+    } catch (error) {
+        console.error('Error fetching expenses:', error);
+    }
+}
+
+// Global delete for expenses
+window.deleteExpense = async function(id) {
+    if (await showCustomConfirm('¿Eliminar este egreso?', { title: 'ELIMINAR EGRESO', confirmText: 'Eliminar', isDanger: true })) {
+        const { error } = await _supabase.from('egresos').delete().eq('id', id);
+        if (error) await showCustomAlert('Error al eliminar');
+        else {
+            fetchExpenses();
+            updateFinancialDashboards();
+        }
+    }
+}
+
+// Edit Expense Helper
+window.editExpense = async function(id) {
+    try {
+        const { data: eg, error } = await _supabase.from('egresos').select('*').eq('id', id).single();
+        if (error) throw error;
+
+        isEditingExpense = true;
+        currentEditRowExpense = document.querySelector(`tr[data-id="${id}"]`);
+        
+        document.getElementById('e_id').value = eg.codigo;
+        document.getElementById('e_date').value = eg.fecha;
+        
+        const parsed = parseDoctorCategory(eg.categoria);
+        if (parsed) {
+            document.getElementById('e_category').value = parsed.baseName;
+            const unitPrice = eg.monto / parsed.count;
+            document.getElementById('e_amount').value = unitPrice.toFixed(2);
+            
+            // Show count info to user
+            const amountLabel = document.querySelector('label[for="e_amount"]') || document.querySelector('#addExpenseForm .form-group:last-child label');
+            if (amountLabel) amountLabel.innerHTML = `Monto (Unitario) - <span style="color:var(--blue-card)">${parsed.count} consultas detectadas</span>`;
+        } else {
+            document.getElementById('e_category').value = eg.categoria;
+            document.getElementById('e_amount').value = eg.monto;
+            const amountLabel = document.querySelector('label[for="e_amount"]') || document.querySelector('#addExpenseForm .form-group:last-child label');
+            if (amountLabel) amountLabel.innerText = "Monto";
+        }
+        
+        document.getElementById('e_description').value = eg.descripcion;
+        document.getElementById('e_payment_method').value = eg.metodo_pago || 'Efectivo';
+        
+        document.getElementById('expenseModalTitle').innerText = 'Editar Egreso';
+        modalExpense.style.display = 'block';
+    } catch (error) {
+        console.error('Error fetching expense for edit:', error);
+    }
+}
+
+// Reusable function to create/update an expense row
+function createNewExpenseRow(id, dateRaw, category, description, amount, isEdit = false, editRow = null, linkedClientId = null, unitPrice = null) {
+    // Format date to dd/mm/yyyy
+    const dateParts = dateRaw.split('-');
+    const dateDisplay = `${dateParts[2]}/${dateParts[1]}/${dateParts[0]}`;
+
+    // Format amount
+    const amountFormatted = formatCurrency(amount.toString());
+    
+    if (isEdit && editRow) {
+        // Update existing row
+        editRow.innerHTML = `
+            <td>${id}</td>
+            <td>${dateDisplay}</td>
+            <td>${category}</td>
+            <td>${description}</td>
+            <td>${amountFormatted}</td>
+            <td class="actions-cell">
+                <div class="actions-wrapper">
+                    <button class="icon-btn edit-btn"><i class='bx bxs-edit-alt'></i></button>
+                    <button class="icon-btn delete-btn"><i class='bx bxs-trash'></i></button>
+                </div>
+                <!-- Hidden data -->
+                <input type="hidden" class="raw-date" value="${dateRaw}">
+                <input type="hidden" class="raw-amount" value="${amount}">
+                <input type="hidden" class="raw-linked-client-id" value="${linkedClientId || ''}">
+            </td>
+        `;
+        if (unitPrice !== null) {
+            editRow.setAttribute('data-unit-price', unitPrice.toString());
+        }
+    } else {
+        // Create Row
+        const newRow = document.createElement('tr');
+        if (unitPrice !== null) {
+            newRow.setAttribute('data-unit-price', unitPrice.toString());
+        }
+        newRow.innerHTML = `
+            <td>${id}</td>
+            <td>${dateDisplay}</td>
+            <td>${category}</td>
+            <td>${description}</td>
+            <td>${amountFormatted}</td>
+            <td class="actions-cell">
+                <div class="actions-wrapper">
+                    <button class="icon-btn edit-btn"><i class='bx bxs-edit-alt'></i></button>
+                    <button class="icon-btn delete-btn"><i class='bx bxs-trash'></i></button>
+                </div>
+                <!-- Hidden data -->
+                <input type="hidden" class="raw-date" value="${dateRaw}">
+                <input type="hidden" class="raw-amount" value="${amount}">
+                <input type="hidden" class="raw-linked-client-id" value="${linkedClientId || ''}">
+            </td>
+        `;
+        if(tableBodyExpenses) tableBodyExpenses.appendChild(newRow);
+    }
+}
+
+// Table actions (Edit / Delete)
+if(tableBodyExpenses) {
+    tableBodyExpenses.addEventListener('click', async (e) => {
+        // Delete
+        if(e.target.closest('.delete-btn')) {
+            if(await showCustomConfirm('¿Estás seguro de eliminar este egreso?', { title: 'ELIMINAR EGRESO', confirmText: 'Eliminar', isDanger: true })) {
+                const row = e.target.closest('tr');
+                row.remove();
+            }
+        }
+
+        // Edit
+        if(e.target.closest('.edit-btn')) {
+            const row = e.target.closest('tr');
+            const cells = row.getElementsByTagName('td');
+
+            // Populate Form
+            document.getElementById('e_id').value = cells[0].innerText;
+            
+            const rawDateField = row.querySelector('.raw-date');
+            if(rawDateField) document.getElementById('e_date').value = rawDateField.value;
+            
+            // Extract base category (remove the count (X) if present) for the dropdown
+            const categoryText = cells[2].innerText;
+            const parsed = parseDoctorCategory(categoryText);
+            if (parsed) {
+                document.getElementById('e_category').value = parsed.baseName;
+            } else {
+                document.getElementById('e_category').value = categoryText;
+            }
+            
+            document.getElementById('e_category').dispatchEvent(new Event('change'));
+            document.getElementById('e_description').value = cells[3].innerText;
+            
+            // If it's a counted consultation, populate with unit price, else total amount
+            if (parsed) {
+                const unitPrice = parseFloat(row.getAttribute('data-unit-price')) || 0;
+                document.getElementById('e_amount').value = unitPrice;
+            } else {
+                const rawAmountField = row.querySelector('.raw-amount');
+                if(rawAmountField) document.getElementById('e_amount').value = rawAmountField.value;
+            }
+
+            // Set state
+            isEditingExpense = true;
+            currentEditRowExpense = row;
+            document.getElementById('expenseModalTitle').innerText = 'Editar Egreso';
+            modalExpense.style.display = 'block';
+        }
+
+    });
+}
+
+// Search Logic
+if(searchExpenseInput && tableBodyExpenses) {
+    searchExpenseInput.addEventListener('keyup', function() {
+        const filter = this.value.toLowerCase();
+        const rows = tableBodyExpenses.getElementsByTagName('tr');
+
+        for (let i = 0; i < rows.length; i++) {
+            const cells = rows[i].getElementsByTagName('td');
+            let match = false;
+            
+            // Search in ID, Date, Category, Description
+            if (cells[0] && cells[0].innerText.toLowerCase().indexOf(filter) > -1) match = true;
+            if (cells[1] && cells[1].innerText.toLowerCase().indexOf(filter) > -1) match = true;
+            if (cells[2] && cells[2].innerText.toLowerCase().indexOf(filter) > -1) match = true;
+            if (cells[3] && cells[3].innerText.toLowerCase().indexOf(filter) > -1) match = true;
+
+            rows[i].style.display = match ? "" : "none";
+        }
+    });
+}
+
+// ==========================================
+// Tax Tracking (SUNAT) Logic
+// ==========================================
+let sunatGoal = 500;
+
+function updateTaxSummary() {
+    if (!tableBodyExpenses) return;
+    
+    let totalPaidSunat = 0;
+    const rows = tableBodyExpenses.querySelectorAll('tr');
+    
+    rows.forEach(row => {
+        const cells = row.getElementsByTagName('td');
+        // Column Index 2 is Category. Ensure it matches "SUNAT"
+        if (cells.length > 2 && cells[2].innerText.trim().toUpperCase() === 'SUNAT') {
+            // Get raw amount from hidden field
+            const rawAmountField = row.querySelector('.raw-amount');
+            if (rawAmountField) {
+                totalPaidSunat += parseFloat(rawAmountField.value) || 0;
+            }
+        }
+    });
+
+    const totalPendingSunat = Math.max(0, sunatGoal - totalPaidSunat);
+    
+    // Update UI
+    const goalEl = document.getElementById('tax-goal');
+    const paidEl = document.getElementById('tax-paid');
+    const pendingEl = document.getElementById('tax-pending');
+    
+    if (goalEl) goalEl.innerText = formatCurrency(sunatGoal.toString());
+    if (paidEl) paidEl.innerText = formatCurrency(totalPaidSunat.toString());
+    if (pendingEl) pendingEl.innerText = formatCurrency(totalPendingSunat.toString());
+}
+const btnEditTaxGoal = document.getElementById('btnEditTaxGoal');
+if (btnEditTaxGoal) {
+    btnEditTaxGoal.addEventListener('click', async () => {
+        const newGoal = prompt('Ingrese el monto de la meta/deuda mensual de SUNAT:', sunatGoal);
+        if (newGoal !== null) {
+            const parsedGoal = parseFloat(newGoal);
+            if (!isNaN(parsedGoal) && parsedGoal >= 0) {
+                sunatGoal = parsedGoal;
+                updateTaxSummary();
+            } else {
+                await showCustomAlert('Por favor, ingrese un monto válido.', 'DEUDA SUNAT');
+            }
+        }
+    });
+}
+
+// Observe tableBodyExpenses for changes to auto-update summary
+if (tableBodyExpenses) {
+    const expenseObserver = new MutationObserver(() => {
+        updateTaxSummary();
+    });
+    expenseObserver.observe(tableBodyExpenses, { childList: true, subtree: true });
+}
+
+// Initial call
+document.addEventListener('DOMContentLoaded', () => {
+    updateTaxSummary();
+    setupSummaryModal();
+    setupWeeklySummaryModal();
+});
+
+// ==========================================
+// Export Expenses to PDF Logic
+// ==========================================
+const btnOpenExportExpenses = document.getElementById('btnOpenExportExpenses');
+const modalExportExpenses = document.getElementById('exportExpensesModal');
+const closeBtnExpExport = document.querySelector('.export-expenses-close');
+const btnGenerateExpPDF = document.getElementById('btnGenerateExpPDF');
+
+if (btnOpenExportExpenses) {
+    btnOpenExportExpenses.addEventListener('click', () => {
+        // Clear inputs and open
+        document.getElementById('exportExpStartDate').value = '';
+        document.getElementById('exportExpEndDate').value = '';
+        modalExportExpenses.style.display = 'block';
+    });
+}
+
+if (closeBtnExpExport) {
+    closeBtnExpExport.addEventListener('click', () => {
+        modalExportExpenses.style.display = 'none';
+    });
+}
+
+if (btnGenerateExpPDF) {
+    btnGenerateExpPDF.addEventListener('click', async () => {
+        const startDateVal = document.getElementById('exportExpStartDate').value;
+        const endDateVal = document.getElementById('exportExpEndDate').value;
+
+        if (!startDateVal || !endDateVal) {
+            await showCustomAlert('Por favor, selecciona un rango de fechas completo.', 'RANGO INVÁLIDO');
+            return;
+        }
+
+        const startDate = new Date(startDateVal);
+        const endDate = new Date(endDateVal);
+        endDate.setHours(23, 59, 59, 999);
+
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+
+        // Title and Header
+        doc.setFontSize(18);
+        doc.text('REPORTE DE EGRESOS - ÓPTICA ROMA', 14, 20);
+        doc.setFontSize(11);
+        doc.text(`Periodo: ${startDateVal} al ${endDateVal}`, 14, 30);
+        doc.text(`Fecha de Emisión: ${new Date().toLocaleDateString()}`, 14, 35);
+
+        const rowsData = [];
+        let totalExpenses = 0;
+
+        const rows = tableBodyExpenses.querySelectorAll('tr');
+        rows.forEach(row => {
+            const cells = row.getElementsByTagName('td');
+            if (cells.length > 4) {
+                const dateText = cells[1].innerText; // dd/mm/yyyy
+                const [day, month, year] = dateText.split('/');
+                const rowDate = new Date(`${year}-${month}-${day}`);
+
+                if (rowDate >= startDate && rowDate <= endDate) {
+                    const id = cells[0].innerText;
+                    const category = cells[2].innerText;
+                    const description = cells[3].innerText;
+                    const amount = cells[4].innerText;
+                    
+                    rowsData.push([id, dateText, category, description, amount]);
+                    totalExpenses += parseFloat(amount.replace('S/. ', '').replace(',', '')) || 0;
+                }
+            }
+        });
+
+        if (rowsData.length === 0) {
+            await showCustomAlert('No se encontraron registros en el rango de fechas seleccionado.', 'REPORTE VACÍO');
+            return;
+        }
+
+        // Generate Table
+        doc.autoTable({
+            startY: 40,
+            head: [['ID', 'Fecha', 'Categoría', 'Descripción', 'Monto']],
+            body: rowsData,
+            theme: 'grid',
+            headStyles: { fillColor: [231, 76, 60] }, // Red for Expenses
+            styles: { fontSize: 9 }
+        });
+
+        // Add Footer with Total
+        const finalY = doc.lastAutoTable.finalY || 40;
+        doc.setFontSize(11);
+        doc.setFont(undefined, 'bold');
+        doc.text(`TOTAL EGRESOS: ${formatCurrency(totalExpenses.toString())}`, 14, finalY + 10);
+
+        // Save
+        doc.save(`Reporte_Egresos_${startDateVal}_${endDateVal}.pdf`);
+        modalExportExpenses.style.display = 'none';
+    });
+}
+
+// ==========================================
+// FINANCIAL DASHBOARD & SUMMARIES LOGIC
+// ==========================================
+const NEGOSY_GOAL = 50;
+const SISTEMA_ROMA_GOAL = 80; // S/.80 every 10 clients/sales
+
+async function updateFinancialDashboards() {
+    try {
+        const today = new Date();
+        const todayStr = getLocalDateString(today); // Usar la función helper existente
+        
+        // Start of week (Monday)
+        const day = today.getDay();
+        const diff = today.getDate() - (day === 0 ? 6 : day - 1); // Monday
+        const monday = new Date(today);
+        monday.setDate(diff);
+        const mondayStr = getLocalDateString(monday);
+
+        // 1. Fetch Income (Payments)
+        const { data: paymentsToday } = await _supabase.from('ventas_pagos').select('monto').eq('fecha', todayStr);
+        const { data: paymentsWeek } = await _supabase.from('ventas_pagos').select('monto').gte('fecha', mondayStr);
+
+        const salesToday = paymentsToday ? paymentsToday.reduce((sum, p) => sum + p.monto, 0) : 0;
+        const salesWeek = paymentsWeek ? paymentsWeek.reduce((sum, p) => sum + p.monto, 0) : 0;
+
+        // 2. Fetch Expenses for Today
+        const { data: expensesDataToday } = await _supabase.from('egresos').select('monto').eq('fecha', todayStr);
+        const expensesToday = expensesDataToday ? expensesDataToday.reduce((sum, e) => sum + e.monto, 0) : 0;
+
+        const netSalesToday = salesToday - expensesToday;
+
+        // 3. Update UI Elements
+        const todayEl = document.getElementById('sales-today');
+        const weekEl = document.getElementById('sales-week');
+        const dashVentasHoy = document.getElementById('dash-ventas-hoy');
+        const dashVentasSemana = document.getElementById('dash-ventas-semana');
+        const clientSalesVal = document.getElementById('client-sales-today');
+        const bannerToday = document.querySelector('.info-card.blue h3');
+
+        if (todayEl) todayEl.innerText = formatCurrency(salesToday.toString());
+        if (weekEl) weekEl.innerText = formatCurrency(salesWeek.toString());
+        if (dashVentasHoy) dashVentasHoy.innerText = formatCurrency(netSalesToday.toString());
+        if (dashVentasSemana) dashVentasSemana.innerText = formatCurrency(salesWeek.toString());
+        if (clientSalesVal) clientSalesVal.innerText = formatCurrency(salesToday.toString());
+        if (bannerToday) bannerToday.innerText = formatCurrency(salesToday.toString());
+
+        // Update summaries
+        if (typeof updateTaxSummary === 'function') updateTaxSummary();
+        if (typeof updateGastosPendientes === 'function') updateGastosPendientes();
+
+    } catch (error) {
+        console.error('Error updating dashboards:', error);
+    }
+}
+
+// Observers for real-time updates
+if (tableBodyClients) {
+    const clientObserver = new MutationObserver(updateFinancialDashboards);
+    clientObserver.observe(tableBodyClients, { childList: true, subtree: true });
+}
+
+if (tableBodyExpenses) {
+    const expensesObserver = new MutationObserver(updateFinancialDashboards);
+    expensesObserver.observe(tableBodyExpenses, { childList: true, subtree: true });
+}
+
+function updateGastosPendientes() {
+    if (!tableBodyExpenses) return;
+    
+    let totalSunatPaid = 0;
+    let totalNegosyPaid = 0;
+
+    const rows = tableBodyExpenses.querySelectorAll('tr');
+    
+    rows.forEach(row => {
+        const cells = row.getElementsByTagName('td');
+        if (cells.length > 2) {
+            const category = cells[2].innerText.trim().toUpperCase();
+            const rawAmountField = row.querySelector('.raw-amount');
+            const amount = rawAmountField ? (parseFloat(rawAmountField.value) || 0) : 0;
+
+            if (category === 'SUNAT') {
+                totalSunatPaid += amount;
+            } else if (category === 'NEGOSY') {
+                totalNegosyPaid += amount;
+            }
+        }
+    });
+
+    // Calculate pending based on goals
+    const pendingSunat = Math.max(0, sunatGoal - totalSunatPaid);
+    const pendingNegosy = Math.max(0, NEGOSY_GOAL - totalNegosyPaid);
+
+    const totalPending = pendingSunat + pendingNegosy;
+
+    // Update Dashboard UI
+    const dashGastosPend = document.getElementById('dash-gastos-pend');
+    const dashPendSunat = document.getElementById('dash-pend-sunat');
+    const dashPendNegosy = document.getElementById('dash-pend-negosy');
+
+    if (dashGastosPend) dashGastosPend.innerText = formatCurrency(totalPending.toString());
+    if (dashPendSunat) dashPendSunat.innerText = formatCurrency(pendingSunat.toString());
+    if (dashPendNegosy) dashPendNegosy.innerText = formatCurrency(pendingNegosy.toString());
+}
+
+// setupDoctorSettlement(); 
+
+// ==========================================
+// DAILY SUMMARY MODAL LOGIC
+// ==========================================
+function setupSummaryModal() {
+    const cardVentasHoy = document.getElementById('card-ventas-hoy');
+    const modalSummary = document.getElementById('daySummaryModal');
+    const closeBtnSummary = document.querySelector('.summary-close');
+
+    if (cardVentasHoy && modalSummary) {
+        cardVentasHoy.addEventListener('click', () => {
+            showDaySummary();
+            modalSummary.style.display = 'block';
+        });
+    }
+
+    const btnDownloadDayPDF = document.getElementById('btnDownloadDayPDF');
+    if (btnDownloadDayPDF) {
+        btnDownloadDayPDF.addEventListener('click', () => {
+            exportDaySummaryToPDF();
+        });
+    }
+
+    if (closeBtnSummary) {
+        closeBtnSummary.addEventListener('click', () => {
+            modalSummary.style.display = 'none';
+        });
+    }
+
+    window.addEventListener('click', (e) => {
+        if (e.target == modalSummary) {
+            modalSummary.style.display = 'none';
+        }
+    });
+}
+
+function showDaySummary() {
+    const today = new Date();
+    today.setHours(0,0,0,0);
+    const dateStr = getLocalDateString(); // yyyy-mm-dd
+    
+    const config = {
+        dateDisplayId: 'summaryModalDate',
+        salesTbodyId: '#summarySalesTable tbody',
+        expensesTbodyId: '#summaryExpensesTable tbody',
+        totalInId: 'sum-total-in',
+        totalOutId: 'sum-total-out',
+        balanceId: 'sum-balance',
+        totalVisaId: 'sum-total-visa',
+        totalYapeId: 'sum-total-yape',
+        totalCashId: 'sum-total-efectivo'
+    };
+
+    populateSummaryData(today, dateStr, config);
+}
+
+async function populateSummaryData(dateObj, dateStr, config) {
+    const dateDisplay = dateObj.toLocaleDateString('es-ES', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+    document.getElementById(config.dateDisplayId).innerText = dateDisplay.charAt(0).toUpperCase() + dateDisplay.slice(1);
+
+    const salesTbody = document.querySelector(config.salesTbodyId);
+    const expensesTbody = document.querySelector(config.expensesTbodyId);
+    salesTbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding: 20px;">Cargando ingresos...</td></tr>';
+    expensesTbody.innerHTML = '<tr><td colspan="2" style="text-align:center; padding: 20px;">Cargando egresos...</td></tr>';
+
+    let totalIn = 0;
+    let totalOut = 0;
+    let totalVisa = 0;
+    let totalYape = 0;
+    let totalCash = 0;
+
+    try {
+        // 1. Process Payments (Real income source)
+        const { data: payments, error: pError } = await _supabase
+            .from('ventas_pagos')
+            .select(`
+                *,
+                ventas (
+                    id,
+                    codigo_venta,
+                    datos_compra,
+                    monto_total,
+                    adelanto,
+                    saldo,
+                    metodo_pago,
+                    clientes (nombre),
+                    ventas_pagos (id)
+                )
+            `)
+            .eq('fecha', dateStr);
+
+        if (pError) throw pError;
+
+        salesTbody.innerHTML = '';
+        if (payments && payments.length > 0) {
+            payments.forEach(p => {
+                const amount = p.monto;
+                const v = p.ventas;
+                if (!v) return;
+
+                const mParts = p.metodo_pago.split('|');
+                mParts.forEach(part => {
+                    const [mName, mAmount] = part.split(':');
+                    const subAmount = mAmount ? parseFloat(mAmount) : amount;
+                    const mLower = mName.toLowerCase();
+                    if (mLower.includes('visa')) totalVisa += subAmount;
+                    else if (mLower.includes('yape')) totalYape += subAmount;
+                    else if (mLower.includes('efectivo')) totalCash += subAmount;
+                });
+                
+                totalIn += amount;
+
+                const tr = document.createElement('tr');
+                
+                const hasHistory = v.saldo > 0 || (v.ventas_pagos && v.ventas_pagos.length > 1);
+                const historyIconHtml = hasHistory 
+                    ? `<i class='bx bx-history' style="cursor:pointer; color:#3b82f6; font-size:1.1rem;" onclick="showPaymentHistory('${v.id}')" title="Ver Historial"></i>`
+                    : '';
+
+                tr.innerHTML = `
+                    <td style="font-weight:600; color:#555; white-space: nowrap;">
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            ${v.codigo_venta}
+                            ${historyIconHtml}
+                        </div>
+                    </td>
+                    <td>
+                        <div style="font-weight:700; color:#333; margin-bottom:4px;">${v.clientes?.nombre || 'N/A'}</div>
+                        ${formatPurchaseDataForDisplay(v.datos_compra)}
+                    </td>
+                    <td style="text-align: right; color:#333; white-space: nowrap;">${formatCurrency(v.monto_total.toString())}</td>
+                    <td style="text-align: right; font-weight:700; color:#27ae60; white-space: nowrap;">+ ${formatCurrency(amount.toString())}</td>
+                    <td style="text-align: right; color:#333; white-space: nowrap;">${formatCurrency(v.saldo.toString())}</td>
+                    <td style="white-space: nowrap;">${getStatusBadge(v.monto_total, v.adelanto)}</td>
+                    <td style="white-space: nowrap;">${formatPaymentMethodBadge(p.metodo_pago)}</td>
+                `;
+                salesTbody.appendChild(tr);
+            });
+        }
+
+        // 2. Process Expenses
+        const { data: expenses, error: eError } = await _supabase
+            .from('egresos')
+            .select('*')
+            .eq('fecha', dateStr);
+        
+        if (eError) throw eError;
+
+        expensesTbody.innerHTML = '';
+        if (expenses && expenses.length > 0) {
+            expenses.forEach(e => {
+                const amount = e.monto;
+                totalOut += amount;
+
+                const displayLabel = (e.categoria === 'Otros') ? e.descripcion : e.categoria;
+                const method = e.metodo_pago || 'Efectivo';
+                
+                if (method === 'Yape') totalYape -= amount;
+                else totalCash -= amount;
+
+                const tr = document.createElement('tr');
+                tr.style.borderBottom = '1px solid #eee';
+                tr.innerHTML = `
+                    <td style="padding: 8px;">${displayLabel} ${method === 'Yape' ? '<span style="color:#777; font-size:0.8em;">(Yape)</span>' : ''}</td>
+                    <td style="padding: 8px; text-align: right; color:#e74c3c;">- ${formatCurrency(amount.toString())}</td>
+                `;
+                expensesTbody.appendChild(tr);
+            });
+        }
+
+        // Empty states
+        if (salesTbody.innerHTML === '') salesTbody.innerHTML = `<tr><td colspan="7" style="padding: 20px; color: #999; text-align: center;">No hay ingresos este día</td></tr>`;
+        if (expensesTbody.innerHTML === '') expensesTbody.innerHTML = `<tr><td colspan="2" style="padding: 20px; color: #999; text-align: center;">No hay egresos este día</td></tr>`;
+
+        // 3. Update Footer
+        if (config.totalVisaId) document.getElementById(config.totalVisaId).innerText = formatCurrency(totalVisa.toString());
+        if (config.totalYapeId) document.getElementById(config.totalYapeId).innerText = formatCurrency(totalYape.toString());
+        if (config.totalCashId) document.getElementById(config.totalCashId).innerText = formatCurrency(totalCash.toString());
+
+        document.getElementById(config.totalInId).innerText = formatCurrency(totalIn.toString());
+        document.getElementById(config.totalOutId).innerText = formatCurrency(totalOut.toString());
+        const balance = totalIn - totalOut;
+        const balanceEl = document.getElementById(config.balanceId);
+        balanceEl.innerText = formatCurrency(balance.toString());
+        balanceEl.style.color = balance >= 0 ? 'var(--green-card)' : 'var(--red-card)';
+
+    } catch (err) {
+        console.error('Error populating summary:', err);
+        salesTbody.innerHTML = `<tr><td colspan="7" style="color:red; text-align:center;">Error al cargar datos</td></tr>`;
+    }
+}
+
+// ==========================================
+// WEEKLY SUMMARY MODAL LOGIC
+// ==========================================
+let currentWeeklyDate = new Date();
+
+function setupWeeklySummaryModal() {
+    const cardVentasSemana = document.getElementById('card-ventas-semana');
+    const modalWeekly = document.getElementById('weeklySummaryModal');
+    const closeBtnWeekly = document.querySelector('.weekly-close');
+    const tabsContainer = document.getElementById('weeklyDayTabs');
+
+    if (cardVentasSemana && modalWeekly) {
+        cardVentasSemana.addEventListener('click', () => {
+            generateWeeklyTabs();
+            // Show today by default
+            const today = new Date();
+            today.setHours(0,0,0,0);
+            selectWeeklyDay(today);
+            modalWeekly.style.display = 'block';
+        });
+    }
+
+    if (closeBtnWeekly) {
+        closeBtnWeekly.addEventListener('click', () => {
+            modalWeekly.style.display = 'none';
+        });
+    }
+
+    const btnDownloadWeeklyPDF = document.getElementById('btnDownloadWeeklyPDF');
+    if (btnDownloadWeeklyPDF) {
+        btnDownloadWeeklyPDF.addEventListener('click', () => {
+            exportSpecificDayToPDF(currentWeeklyDate);
+        });
+    }
+
+    window.addEventListener('click', (e) => {
+        if (e.target == modalWeekly) {
+            modalWeekly.style.display = 'none';
+        }
+    });
+
+    function generateWeeklyTabs() {
+        tabsContainer.innerHTML = '';
+        const today = new Date();
+        today.setHours(0,0,0,0);
+
+        // Generate tabs from past to today (6 days ago -> Today)
+        for (let i = 6; i >= 0; i--) {
+            const d = new Date(today);
+            d.setDate(today.getDate() - i);
+            
+            // Skip Sunday
+            if (d.getDay() === 0) continue;
+
+            const btn = document.createElement('button');
+            const isToday = (i === 0);
+            
+            btn.className = 'tab-btn';
+            if (isToday) {
+                btn.classList.add('active');
+                currentWeeklyDate = d;
+                selectWeeklyDay(d);
+            }
+            
+            const dayName = d.toLocaleDateString('es-ES', { weekday: 'short' });
+            const dayNum = d.getDate();
+            btn.innerHTML = `<b>${dayName.toUpperCase()}</b> ${dayNum}`;
+            
+            btn.addEventListener('click', () => {
+                const allTabs = tabsContainer.querySelectorAll('.tab-btn');
+                allTabs.forEach(t => t.classList.remove('active'));
+                btn.classList.add('active');
+                
+                selectWeeklyDay(d);
+            });
+            
+            tabsContainer.appendChild(btn);
+        }
+    }
+
+    function selectWeeklyDay(dateObj) {
+        currentWeeklyDate = new Date(dateObj);
+        const y = dateObj.getFullYear();
+        const m = (dateObj.getMonth() + 1).toString().padStart(2, '0');
+        const day = dateObj.getDate().toString().padStart(2, '0');
+        const dateStr = `${y}-${m}-${day}`;
+
+        const config = {
+            dateDisplayId: 'weeklyModalDateDisplay',
+            salesTbodyId: '#weeklySalesTable tbody',
+            expensesTbodyId: '#weeklyExpensesTable tbody',
+            totalInId: 'weekly-sum-total-in',
+            totalOutId: 'weekly-sum-total-out',
+            balanceId: 'weekly-sum-balance',
+            totalVisaId: 'weekly-sum-total-visa',
+            totalYapeId: 'weekly-sum-total-yape',
+            totalCashId: 'weekly-sum-total-efectivo'
+        };
+
+        populateSummaryData(dateObj, dateStr, config);
+    }
+}
+
+function exportSpecificDayToPDF(dateObj, config) {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+    
+    // Default to weekly if no config provided
+    const cfg = config || {
+        salesTbodyId: '#weeklySalesTable tbody',
+        expensesTbodyId: '#weeklyExpensesTable tbody',
+        totalInId: 'weekly-sum-total-in',
+        totalOutId: 'weekly-sum-total-out',
+        balanceId: 'weekly-sum-balance'
+    };
+    
+    const y = dateObj.getFullYear();
+    const m = (dateObj.getMonth() + 1).toString().padStart(2, '0');
+    const d = dateObj.getDate().toString().padStart(2, '0');
+    const dateStr = `${y}-${m}-${d}`;
+    const dateDisplay = dateObj.toLocaleDateString('es-ES', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+    const formattedDate = dateDisplay.charAt(0).toUpperCase() + dateDisplay.slice(1);
+
+    // Header
+    doc.setFontSize(18);
+    doc.setTextColor(40);
+    doc.text('Resumen Financiero Diario', 14, 20);
+    doc.setFontSize(12);
+    doc.text(`Fecha: ${formattedDate}`, 14, 30);
+    doc.text(`Generado: ${new Date().toLocaleString()}`, 14, 38);
+
+    // Sales Table
+    doc.setFontSize(14);
+    doc.setTextColor(0, 128, 0); // Green
+    doc.text('INGRESOS (VENTAS)', 14, 50);
+
+    const salesRows = [];
+    const salesTableRows = document.querySelectorAll(`${cfg.salesTbodyId} tr`);
+    salesTableRows.forEach(row => {
+        const cells = row.querySelectorAll('td');
+        if (cells.length >= 7) {
+            salesRows.push([
+                cells[0].innerText,
+                cells[1].innerText,
+                cells[2].innerText,
+                cells[3].innerText,
+                cells[4].innerText,
+                cells[5].innerText,
+                cells[6].innerText
+            ]);
+        }
+    });
+
+    if (salesRows.length > 0 && !salesRows[0][0].includes('No hay')) {
+        doc.autoTable({
+            startY: 55,
+            head: [['Cod', 'Vendido', 'M. Total', 'A Cuenta', 'Saldo', 'Estado', 'Mod']],
+            body: salesRows,
+            theme: 'striped',
+            headStyles: { fillColor: [46, 204, 113] }
+        });
+    } else {
+        doc.setFontSize(10);
+        doc.setTextColor(150);
+        doc.text('No hay ingresos este día.', 14, 55);
+    }
+
+    // Expenses Table
+    let currentY = doc.lastAutoTable ? doc.lastAutoTable.finalY + 15 : 70;
+    doc.setFontSize(14);
+    doc.setTextColor(231, 76, 60); // Red
+    doc.text('EGRESOS (GASTOS)', 14, currentY);
+
+    const expensesRows = [];
+    const expensesTableRows = document.querySelectorAll(`${cfg.expensesTbodyId} tr`);
+    expensesTableRows.forEach(row => {
+        const cells = row.querySelectorAll('td');
+        if (cells.length >= 2) {
+            expensesRows.push([
+                cells[0].innerText,
+                cells[1].innerText
+            ]);
+        }
+    });
+
+    if (expensesRows.length > 0 && !expensesRows[0][0].includes('No hay')) {
+        doc.autoTable({
+            startY: currentY + 5,
+            head: [['Descripción', 'Monto']],
+            body: expensesRows,
+            theme: 'striped',
+            headStyles: { fillColor: [231, 76, 60] }
+        });
+    } else {
+        doc.setFontSize(10);
+        doc.setTextColor(150);
+        doc.text('No hay egresos este día.', 14, currentY + 5);
+        doc.lastAutoTable = { finalY: currentY + 5 };
+    }
+
+    // Summary Footer
+    currentY = doc.lastAutoTable.finalY + 20;
+    
+    // Draw box for balance
+    doc.setDrawColor(200);
+    doc.setFillColor(249, 249, 249);
+    doc.rect(14, currentY, 182, 35, 'F');
+    doc.rect(14, currentY, 182, 35, 'S');
+
+    doc.setFontSize(12);
+    doc.setTextColor(40);
+    
+    const totalIn = document.getElementById(cfg.totalInId).innerText;
+    const totalOut = document.getElementById(cfg.totalOutId).innerText;
+    const balance = document.getElementById(cfg.balanceId).innerText;
+
+    doc.text(`Total Ingresos:`, 20, currentY + 12);
+    doc.setTextColor(0, 128, 0);
+    doc.text(totalIn, 100, currentY + 12, { align: 'right' });
+
+    doc.setTextColor(40);
+    doc.text(`Total Egresos:`, 20, currentY + 19);
+    doc.setTextColor(231, 76, 60);
+    doc.text(totalOut, 100, currentY + 19, { align: 'right' });
+
+    doc.setDrawColor(220);
+    doc.line(20, currentY + 23, 190, currentY + 23);
+
+    doc.setFontSize(14);
+    doc.setFont(undefined, 'bold');
+    doc.setTextColor(40);
+    doc.text(`Balance Neto:`, 20, currentY + 30);
+    doc.text(balance, 100, currentY + 30, { align: 'right' });
+
+    doc.save(`Resumen_Diario_${dateStr}.pdf`);
+}
+
+function exportDaySummaryToPDF() {
+    const dailyConfig = {
+        salesTbodyId: '#summarySalesTable tbody',
+        expensesTbodyId: '#summaryExpensesTable tbody',
+        totalInId: 'sum-total-in',
+        totalOutId: 'sum-total-out',
+        balanceId: 'sum-balance'
+    };
+    exportSpecificDayToPDF(new Date(), dailyConfig);
+}
+
+// ==========================================
+// DASHBOARD HISTORICAL CONSULTA
+// ==========================================
+function setupDashboardHistory() {
+    const historyDateInput = document.getElementById('dash-history-date');
+    const btnHistoryGo = document.getElementById('btn-dash-history-go');
+    const modalSummary = document.getElementById('daySummaryModal');
+
+    if (historyDateInput) {
+        // Set default to today
+        const today = new Date();
+        const y = today.getFullYear();
+        const m = (today.getMonth() + 1).toString().padStart(2, '0');
+        const d = today.getDate().toString().padStart(2, '0');
+        historyDateInput.value = `${y}-${m}-${d}`;
+    }
+
+    if (btnHistoryGo && historyDateInput && modalSummary) {
+        btnHistoryGo.addEventListener('click', () => {
+            const selectedDateVal = historyDateInput.value;
+            if (!selectedDateVal) {
+                showCustomAlert('Por favor selecciona una fecha');
+                return;
+            }
+
+            // Create date object from YYYY-MM-DD (local time)
+            const parts = selectedDateVal.split('-');
+            const dateObj = new Date(parts[0], parts[1] - 1, parts[2]);
+            
+            const config = {
+                dateDisplayId: 'summaryModalDate',
+                salesTbodyId: '#summarySalesTable tbody',
+                expensesTbodyId: '#summaryExpensesTable tbody',
+                totalInId: 'sum-total-in',
+                totalOutId: 'sum-total-out',
+                balanceId: 'sum-balance',
+                totalVisaId: 'sum-total-visa',
+                totalYapeId: 'sum-total-yape',
+                totalCashId: 'sum-total-efectivo'
+            };
+
+            populateSummaryData(dateObj, selectedDateVal, config);
+            modalSummary.style.display = 'block';
+        });
+    }
+}
+
+
+// ==========================================
+// EXPORT LUNAS & MONTURAS PDF LOGIC
+// ==========================================
+
+function setupExportLunas() {
+    const btnOpen = document.getElementById('btnOpenExportLunas');
+    const modal = document.getElementById('exportLunasModal');
+    const btnGenerate = document.getElementById('btnGenerateLunasPDF');
+    const closeBtn = document.querySelector('.export-lunas-close');
+
+    if (btnOpen && modal) {
+        btnOpen.addEventListener('click', () => {
+            document.getElementById('exportLunasStartDate').value = getLocalDateString();
+            document.getElementById('exportLunasEndDate').value = getLocalDateString();
+            modal.style.display = 'block';
+        });
+
+        if (closeBtn) {
+            closeBtn.addEventListener('click', () => modal.style.display = 'none');
+        }
+
+        if (btnGenerate) {
+            btnGenerate.addEventListener('click', async () => {
+                const start = document.getElementById('exportLunasStartDate').value;
+                const end = document.getElementById('exportLunasEndDate').value;
+                await generateLunasPDF(start, end);
+                modal.style.display = 'none';
+            });
+        }
+    }
+}
+
+function setupExportMonturas() {
+    const btnOpen = document.getElementById('btnOpenExportMonturas');
+    const modal = document.getElementById('exportMonturasModal');
+    const btnGenerate = document.getElementById('btnGenerateMonturasPDF');
+    const closeBtn = document.querySelector('.export-monturas-close');
+
+    if (btnOpen && modal) {
+        btnOpen.addEventListener('click', () => {
+            document.getElementById('exportMonturasStartDate').value = getLocalDateString();
+            document.getElementById('exportMonturasEndDate').value = getLocalDateString();
+            modal.style.display = 'block';
+        });
+
+        if (closeBtn) {
+            closeBtn.addEventListener('click', () => modal.style.display = 'none');
+        }
+
+        if (btnGenerate) {
+            btnGenerate.addEventListener('click', () => {
+                const start = document.getElementById('exportMonturasStartDate').value;
+                const end = document.getElementById('exportMonturasEndDate').value;
+                generateMonturasPDF(start, end);
+                modal.style.display = 'none';
+            });
+        }
+    }
+}
+
+async function generateLunasPDF(startDate, endDate) {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+    
+    const start = new Date(startDate);
+    const end = new Date(endDate);
+    start.setHours(0,0,0,0);
+    end.setHours(23,59,59,999);
+
+    doc.setFontSize(18);
+    doc.text('Reporte de Lunas', 14, 20);
+    doc.setFontSize(11);
+    doc.text(`Rango: ${startDate} al ${endDate}`, 14, 28);
+
+    const rows = [];
+    const lunasTableRows = document.querySelectorAll('#lunasTable tbody tr');
+    
+    lunasTableRows.forEach(row => {
+        const cells = row.querySelectorAll('td');
+        if (cells.length >= 7) {
+            const rowDateRaw = cells[6].innerText;
+            const rowDate = new Date(rowDateRaw);
+            if (!isNaN(rowDate) && rowDate >= start && rowDate <= end) {
+                rows.push([
+                    cells[0].innerText,
+                    cells[1].innerText,
+                    cells[2].innerText,
+                    cells[3].innerText,
+                    cells[4].innerText,
+                    cells[5].innerText,
+                    rowDateRaw
+                ]);
+            }
+        }
+    });
+
+    if (rows.length > 0) {
+        doc.autoTable({
+            startY: 35,
+            head: [['Cod', 'Nombre', 'Lab', 'Medida', 'Costo', 'Venta', 'Fecha']],
+            body: rows,
+            theme: 'striped',
+            headStyles: { fillColor: [41, 128, 185] }
+        });
+    } else {
+        doc.text('No se encontraron registros en el rango seleccionado.', 14, 40);
+    }
+
+    doc.save(`Reporte_Lunas_${startDate}_${endDate}.pdf`);
+}
+
+async function generateMonturasPDF(startDate, endDate) {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+    
+    const start = new Date(startDate);
+    const end = new Date(endDate);
+    start.setHours(0,0,0,0);
+    end.setHours(23,59,59,999);
+
+    doc.setFontSize(18);
+    doc.text('Reporte de Ventas de Monturas', 14, 20);
+    doc.setFontSize(11);
+    doc.text(`Rango: ${startDate} al ${endDate}`, 14, 28);
+    doc.text('Este reporte muestra las monturas vendidas según el historial de clientes.', 14, 34);
+
+    const rows = [];
+    const clientRows = document.querySelectorAll('#clientsTable tbody tr');
+    
+    clientRows.forEach(row => {
+        const cells = row.querySelectorAll('td');
+        const rawDateField = row.querySelector('.raw-date');
+        const rawDataField = row.querySelector('.raw-data');
+        
+        if (rawDateField && rawDataField) {
+            const rowDate = new Date(rawDateField.value);
+            if (!isNaN(rowDate) && rowDate >= start && rowDate <= end) {
+                const dataString = rawDataField.value;
+                if (dataString && dataString !== 'Consulta') {
+                    let monturaSold = '';
+                    
+                    if (dataString.includes('|')) {
+                        const parts = dataString.split('|').map(p => p.trim());
+                        monturaSold = parts[2] || '';
+                    } else {
+                        // Compatibility for old format
+                        const parts = dataString.split(' , ').map(p => p.trim());
+                        if (parts.length >= 3) {
+                            monturaSold = parts[2];
+                        } else if (parts.length === 1 && !parts[0].toLowerCase().includes('luna')) {
+                            monturaSold = parts[0];
+                        }
+                    }
+
+                    if (monturaSold) {
+                        rows.push([
+                            rawDateField.value,
+                            cells[1].innerText, // Client Name
+                            monturaSold,
+                            cells[7].innerText  // Total Sales (Monto)
+                        ]);
+                    }
+                }
+            }
+        }
+    });
+
+    if (rows.length > 0) {
+        doc.autoTable({
+            startY: 40,
+            head: [['Fecha', 'Cliente', 'Modelo Montura', 'Monto Venta']],
+            body: rows,
+            theme: 'striped',
+            headStyles: { fillColor: [231, 76, 60] }
+        });
+    } else {
+        doc.text('No se encontraron ventas de monturas en el rango seleccionado.', 14, 45);
+    }
+
+    doc.save(`Reporte_Ventas_Monturas_${startDate}_${endDate}.pdf`);
+}
+
+// ==========================================
+
+// Initial Check & UX Improvements
+document.addEventListener('DOMContentLoaded', () => {
+    checkSession();
+    setupAutoSelectOnFocus();
+    setupExportLunas();
+    setupExportMonturas();
+    // setupDoctorSettlement(); // REMOVED
+    updateFinancialDashboards();
+    setupSummaryModal();
+    setupWeeklySummaryModal();
+    setupDashboardHistory();
+
+    // Initial data fetch from Supabase
+    fetchLunas();
+    fetchMonturas();
+    fetchClients();
+    fetchExpenses();
+    fetchVendedoras();
+
+    // Prevent mouse wheel from changing values in numeric inputs
+    document.addEventListener('wheel', function (event) {
+        if (document.activeElement.type === 'number') {
+            event.preventDefault();
+        }
+    }, { passive: false });
+});
